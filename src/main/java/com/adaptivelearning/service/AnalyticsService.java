@@ -33,6 +33,20 @@ public class AnalyticsService {
         RoleGuard.requireRole(student, Role.STUDENT);
 
         List<Attempt> pastAttempts = attemptRepository.findByStudentId(student.getId());
+
+        // Batch-load all referenced questions in 1 query (eliminates N+1)
+        Set<Long> questionIds = new HashSet<>();
+        for (Attempt attempt : pastAttempts) {
+            if (attempt.getStatus() == AttemptStatus.GRADED) {
+                for (Answer ans : attempt.getAnswers()) {
+                    if (ans.getMarksAwarded() != null) {
+                        questionIds.add(ans.getQuestionId());
+                    }
+                }
+            }
+        }
+        Map<Long, Question> questionsById = questionRepository.findByIds(questionIds);
+
         Map<String, double[]> topicTotals = new LinkedHashMap<>(); // [earned, max]
         double totalEarnedAll = 0.0;
         double totalMaxAll = 0.0;
@@ -46,9 +60,9 @@ public class AnalyticsService {
 
             for (Answer ans : attempt.getAnswers()) {
                 if (ans.getMarksAwarded() == null) continue;
-                Optional<Question> qOpt = questionRepository.findById(ans.getQuestionId());
-                if (qOpt.isEmpty()) continue;
-                String topic = qOpt.get().getTopic();
+                Question q = questionsById.get(ans.getQuestionId());
+                if (q == null) continue;
+                String topic = q.getTopic();
                 double[] acc = topicTotals.computeIfAbsent(topic, k -> new double[]{0.0, 0.0});
                 acc[0] += ans.getMarksAwarded();
                 acc[1] += ans.getMaxMarks();
@@ -122,13 +136,15 @@ public class AnalyticsService {
         double avg = sum / gradedAttempts.size();
         double passRate = ((double) passed / gradedAttempts.size()) * 100.0;
 
+        Map<Long, Question> missedQuestions = questionRepository.findByIds(questionMissCounts.keySet());
         List<HardestQuestionStat> hardest = new ArrayList<>();
         for (Map.Entry<Long, int[]> entry : questionMissCounts.entrySet()) {
             if (entry.getValue()[0] <= 0) continue;
-            questionRepository.findById(entry.getKey()).ifPresent(q -> hardest.add(
-                    new HardestQuestionStat(q.getId(), q.getText(), q.getTopic(), q.getType(),
-                            entry.getValue()[0], entry.getValue()[1])
-            ));
+            Question q = missedQuestions.get(entry.getKey());
+            if (q != null) {
+                hardest.add(new HardestQuestionStat(q.getId(), q.getText(), q.getTopic(), q.getType(),
+                        entry.getValue()[0], entry.getValue()[1]));
+            }
         }
         hardest.sort(Comparator.comparingInt(HardestQuestionStat::getWrongCount).reversed()
                 .thenComparingDouble(HardestQuestionStat::getWrongRatePercentage).reversed());
@@ -152,5 +168,9 @@ public class AnalyticsService {
     public void exportQuizResultsToCsv(User actor, Long quizId, Path targetFile) {
         QuizAnalyticsReport report = getQuizAnalytics(actor, quizId);
         CsvExporter.exportToFile(report, targetFile);
+    }
+
+    public Map<Long, Question> getQuestionsByIds(Collection<Long> ids) {
+        return questionRepository.findByIds(ids);
     }
 }

@@ -51,6 +51,8 @@ public class DatabaseManager {
     public void initializeSchema() {
         String schemaSql = loadSchemaSql();
         try (Connection conn = getConnection(); Statement stmt = conn.createStatement()) {
+            stmt.execute("PRAGMA journal_mode = WAL;");
+            stmt.execute("PRAGMA synchronous = NORMAL;");
             for (String statement : schemaSql.split(";")) {
                 String trimmed = statement.trim();
                 if (!trimmed.isEmpty()) {
@@ -59,6 +61,33 @@ public class DatabaseManager {
             }
         } catch (SQLException e) {
             throw new DatabaseException("Failed to initialize database schema: " + e.getMessage(), e);
+        }
+    }
+
+    public void clearAllData() {
+        String[] tables = {
+                "answers", "attempts", "quiz_questions", "quizzes",
+                "rubric_criteria", "mcq_options", "questions",
+                "enrollments", "courses", "activity_logs", "users"
+        };
+        try (Connection conn = getConnection()) {
+            conn.setAutoCommit(false);
+            try (Statement stmt = conn.createStatement()) {
+                stmt.execute("PRAGMA foreign_keys = OFF;");
+                for (String t : tables) {
+                    stmt.execute("DELETE FROM " + t);
+                    stmt.execute("DELETE FROM sqlite_sequence WHERE name = '" + t + "'");
+                }
+                stmt.execute("PRAGMA foreign_keys = ON;");
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to reset database: " + e.getMessage(), e);
         }
     }
 

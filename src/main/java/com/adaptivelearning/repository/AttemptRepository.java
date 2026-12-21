@@ -8,9 +8,7 @@ import com.adaptivelearning.model.AttemptStatus;
 
 import java.sql.*;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public class AttemptRepository implements Repository<Attempt, Long> {
     private final DatabaseManager db;
@@ -106,50 +104,91 @@ public class AttemptRepository implements Repository<Attempt, Long> {
 
     public List<Attempt> findByStudentId(Long studentId) {
         String sql = baseSelect() + " WHERE a.student_id = ? ORDER BY a.started_at DESC";
-        List<Attempt> list = new ArrayList<>();
-        try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setLong(1, studentId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(hydrateAttempt(conn, rs));
-                }
-            }
-            return list;
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to load student attempts: " + e.getMessage(), e);
-        }
+        return queryAttemptsWithBatchedAnswers(sql, ps -> ps.setLong(1, studentId));
     }
 
     public List<Attempt> findByQuizId(Long quizId) {
         String sql = baseSelect() + " WHERE a.quiz_id = ? ORDER BY a.submitted_at DESC";
-        List<Attempt> list = new ArrayList<>();
-        try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setLong(1, quizId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(hydrateAttempt(conn, rs));
-                }
-            }
-            return list;
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to load quiz attempts: " + e.getMessage(), e);
-        }
+        return queryAttemptsWithBatchedAnswers(sql, ps -> ps.setLong(1, quizId));
     }
 
     @Override
     public List<Attempt> findAll() {
         String sql = baseSelect() + " ORDER BY a.started_at DESC";
+        return queryAttemptsWithBatchedAnswers(sql, ps -> {});
+    }
+
+    private List<Attempt> queryAttemptsWithBatchedAnswers(String sql, StatementBinder binder) {
         List<Attempt> list = new ArrayList<>();
-        try (Connection conn = db.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(hydrateAttempt(conn, rs));
+        try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            binder.bind(ps);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(mapAttemptHeader(rs));
+                }
+            }
+            if (!list.isEmpty()) {
+                Map<Long, List<Answer>> byAttempt = loadAnswersForAttempts(conn, list);
+                for (Attempt a : list) {
+                    a.setAnswers(byAttempt.getOrDefault(a.getId(), List.of()));
+                }
             }
             return list;
         } catch (SQLException e) {
-            throw new DatabaseException("Failed to list attempts: " + e.getMessage(), e);
+            throw new DatabaseException("Failed to load attempts: " + e.getMessage(), e);
         }
+    }
+
+    private Map<Long, List<Answer>> loadAnswersForAttempts(Connection conn, List<Attempt> attempts) throws SQLException {
+        String placeholders = String.join(",", attempts.stream().map(a -> "?").toList());
+        String ansSql = "SELECT * FROM answers WHERE attempt_id IN (" + placeholders + ") ORDER BY id";
+        Map<Long, List<Answer>> grouped = new HashMap<>();
+        try (PreparedStatement ps = conn.prepareStatement(ansSql)) {
+            for (int i = 0; i < attempts.size(); i++) {
+                ps.setLong(i + 1, attempts.get(i).getId());
+            }
+            try (ResultSet ars = ps.executeQuery()) {
+                while (ars.next()) {
+                    double marksVal = ars.getDouble("marks_awarded");
+                    Double marksAwarded = ars.wasNull() ? null : marksVal;
+                    Answer ans = new Answer(
+                            ars.getLong("id"),
+                            ars.getLong("attempt_id"),
+                            ars.getLong("question_id"),
+                            ars.getString("student_answer"),
+                            marksAwarded,
+                            ars.getDouble("max_marks"),
+                            AnswerStatus.valueOf(ars.getString("status")),
+                            ars.getString("feedback")
+                    );
+                    grouped.computeIfAbsent(ans.getAttemptId(), k -> new ArrayList<>()).add(ans);
+                }
+            }
+        }
+        return grouped;
+    }
+
+    private Attempt mapAttemptHeader(ResultSet rs) throws SQLException {
+        String subStr = rs.getString("submitted_at");
+        Attempt a = new Attempt(
+                rs.getLong("id"),
+                rs.getLong("quiz_id"),
+                rs.getLong("student_id"),
+                LocalDateTime.parse(rs.getString("started_at")),
+                subStr != null ? LocalDateTime.parse(subStr) : null,
+                AttemptStatus.valueOf(rs.getString("status")),
+                rs.getDouble("total_score"),
+                rs.getDouble("max_score")
+        );
+        a.setQuizTitle(rs.getString("quiz_title"));
+        a.setCourseCode(rs.getString("course_code"));
+        a.setStudentName(rs.getString("student_name"));
+        return a;
+    }
+
+    @FunctionalInterface
+    private interface StatementBinder {
+        void bind(PreparedStatement ps) throws SQLException;
     }
 
     @Override

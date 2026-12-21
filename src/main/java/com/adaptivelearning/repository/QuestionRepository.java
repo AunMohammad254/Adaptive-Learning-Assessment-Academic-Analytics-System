@@ -11,9 +11,7 @@ import com.adaptivelearning.model.question.ShortAnswerQuestion;
 import com.adaptivelearning.model.question.TrueFalseQuestion;
 
 import java.sql.*;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 public class QuestionRepository implements Repository<Question, Long> {
     private final DatabaseManager db;
@@ -136,6 +134,33 @@ public class QuestionRepository implements Repository<Question, Long> {
             }
         } catch (SQLException e) {
             throw new DatabaseException("Failed to load question #" + id + ": " + e.getMessage(), e);
+        }
+    }
+
+    public Map<Long, Question> findByIds(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        List<Long> distinctIds = ids.stream().filter(Objects::nonNull).distinct().toList();
+        if (distinctIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        String placeholders = String.join(",", distinctIds.stream().map(id -> "?").toList());
+        String sql = "SELECT * FROM questions WHERE id IN (" + placeholders + ")";
+        Map<Long, Question> result = new LinkedHashMap<>();
+        try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            for (int i = 0; i < distinctIds.size(); i++) {
+                ps.setLong(i + 1, distinctIds.get(i));
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Question q = hydrateQuestion(conn, rs);
+                    result.put(q.getId(), q);
+                }
+            }
+            return result;
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to batch-load questions: " + e.getMessage(), e);
         }
     }
 
