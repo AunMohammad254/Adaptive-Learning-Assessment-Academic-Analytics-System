@@ -24,7 +24,18 @@ public class DatabaseManager {
     private final Path dbPath;
 
     public DatabaseManager() {
-        this(Path.of(DEFAULT_DB_FILE));
+        this(resolveDefaultDbPath());
+    }
+
+    public static Path resolveDefaultDbPath() {
+        Path cwd = Path.of("").toAbsolutePath().normalize();
+        String lowerCwd = cwd.toString().toLowerCase();
+        boolean isSystemDir = lowerCwd.contains("\\windows\\") || lowerCwd.startsWith("c:\\windows");
+        boolean isDevWorkspace = Files.exists(cwd.resolve("pom.xml")) || Files.exists(cwd.resolve(DEFAULT_DB_FILE));
+        if (!isSystemDir && isDevWorkspace && Files.isWritable(cwd)) {
+            return cwd.resolve(DEFAULT_DB_FILE);
+        }
+        return Path.of(System.getProperty("user.home"), ".adaptivelearn", DEFAULT_DB_FILE);
     }
 
     public DatabaseManager(Path dbPath) {
