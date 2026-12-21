@@ -8,6 +8,8 @@ import com.adaptivelearning.model.QuizStatus;
 import com.adaptivelearning.model.question.Question;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.StatusBadgeCell;
+import com.adaptivelearning.ui.UiAnimations;
 import com.adaptivelearning.util.ValidationUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -95,6 +97,7 @@ public class QuizBuilderView extends HBox {
         tCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTitle()));
         TableColumn<Quiz, String> sCol = new TableColumn<>("Status");
         sCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getStatus().name()));
+        sCol.setCellFactory(StatusBadgeCell.forStatus());
         TableColumn<Quiz, String> mCol = new TableColumn<>("Marks");
         mCol.setCellValueFactory(c -> new SimpleStringProperty(String.format("%.1f", c.getValue().getTotalMarks())));
         quizTable.getColumns().addAll(cCol, tCol, sCol, mCol);
@@ -373,6 +376,7 @@ public class QuizBuilderView extends HBox {
         formError.setText(msg);
         formError.setVisible(true);
         formError.setManaged(true);
+        UiAnimations.shake(formError);
     }
 
     private void hideFormError() {
@@ -385,5 +389,6 @@ public class QuizBuilderView extends HBox {
         statusBanner.setText(msg);
         statusBanner.setVisible(true);
         statusBanner.setManaged(true);
+        UiAnimations.fadeSlideIn(statusBanner, 6, 180);
     }
 }

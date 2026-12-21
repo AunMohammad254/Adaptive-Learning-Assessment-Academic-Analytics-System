@@ -4,6 +4,7 @@ import com.adaptivelearning.exception.AppException;
 import com.adaptivelearning.model.PendingMarkingItem;
 import com.adaptivelearning.model.RubricCriterion;
 import com.adaptivelearning.ui.AppContext;
+import com.adaptivelearning.ui.UiAnimations;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
@@ -104,6 +105,7 @@ public class RubricMarkingView extends HBox {
 
         saveBtn.getStyleClass().add("btn-primary");
         saveBtn.setDisable(true);
+        UiAnimations.addPressScale(saveBtn);
         saveBtn.setOnAction(e -> saveMarks());
 
         card.getChildren().addAll(
@@ -198,6 +200,7 @@ public class RubricMarkingView extends HBox {
                     + ") for " + selectedItem.getStudentName() + ".");
             statusBanner.setVisible(true);
             statusBanner.setManaged(true);
+            UiAnimations.fadeSlideIn(statusBanner, 6, 180);
             refreshQueue();
         } catch (AppException ex) {
             showFormError(ex.getMessage());
@@ -218,5 +221,6 @@ public class RubricMarkingView extends HBox {
         formError.setText(msg);
         formError.setVisible(true);
         formError.setManaged(true);
+        UiAnimations.shake(formError);
     }
 }

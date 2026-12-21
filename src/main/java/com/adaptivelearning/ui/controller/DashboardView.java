@@ -4,18 +4,24 @@ import com.adaptivelearning.model.*;
 import com.adaptivelearning.model.question.Question;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.StatusBadgeCell;
+import com.adaptivelearning.ui.UiAnimations;
 import com.adaptivelearning.util.ValidationUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.chart.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Role-adaptive Eduva Dashboard for Admin, Teacher, and Student (FR-14, FR-15, FR-20).
+ * Rich Eduva-styled Role Dashboard with animated KPI counters, interactive charts,
+ * hover-lift cards, and smooth staggered entrances (FR-14, FR-15, FR-20).
  */
 public class DashboardView extends ScrollPane {
     private final AppContext ctx;
@@ -28,7 +34,7 @@ public class DashboardView extends ScrollPane {
         setHbarPolicy(ScrollBarPolicy.NEVER);
 
         VBox content = new VBox(18);
-        content.setPadding(new Insets(0, 4, 24, 0));
+        content.setPadding(new Insets(0, 6, 26, 0));
 
         User user = ctx.getCurrentUser();
         content.getChildren().add(buildHeroBanner(user));
@@ -62,11 +68,12 @@ public class DashboardView extends ScrollPane {
         HBox.setHgrow(texts, Priority.ALWAYS);
 
         Button quickBtn = new Button(switch (user.getRole()) {
-            case ADMIN -> "Manage Users";
-            case TEACHER -> "Open Rubric Marking";
-            case STUDENT -> "Take a Quiz";
+            case ADMIN -> "Manage Users →";
+            case TEACHER -> "Open Rubric Marking →";
+            case STUDENT -> "Take a Quiz →";
         });
-        quickBtn.setStyle("-fx-background-color: #FFFFFF; -fx-text-fill: #23477D; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 10 18 10 18; -fx-cursor: hand;");
+        quickBtn.setStyle("-fx-background-color: #FFFFFF; -fx-text-fill: #23477D; -fx-font-weight: bold; -fx-background-radius: 10; -fx-padding: 11 18 11 18; -fx-cursor: hand;");
+        UiAnimations.addPressScale(quickBtn);
         quickBtn.setOnAction(e -> shell.navigate(switch (user.getRole()) {
             case ADMIN -> "users";
             case TEACHER -> "marking";
@@ -84,21 +91,28 @@ public class DashboardView extends ScrollPane {
         long activeUsers = users.stream().filter(User::isActive).count();
         long activeCourses = courses.stream().filter(c -> !c.isArchived()).count();
 
-        HBox kpis = new HBox(14,
-                kpiCard("TOTAL USERS", String.valueOf(users.size()), "kpi-icon-blue", "U"),
-                kpiCard("ACTIVE ACCOUNTS", String.valueOf(activeUsers), "kpi-icon-green", "A"),
-                kpiCard("ACTIVE COURSES", String.valueOf(activeCourses), "kpi-icon-amber", "C"),
-                kpiCard("RECENT EVENTS", String.valueOf(logs.size()), "kpi-icon-blue", "L")
+        List<Node> kpiCards = List.of(
+                kpiCard("TOTAL USERS", users.size(), "%d", "kpi-icon-blue", "◉", () -> shell.navigate("users")),
+                kpiCard("ACTIVE ACCOUNTS", activeUsers, "%d", "kpi-icon-green", "✓", () -> shell.navigate("users")),
+                kpiCard("ACTIVE COURSES", activeCourses, "%d", "kpi-icon-amber", "▤", () -> shell.navigate("courses")),
+                kpiCard("RECENT EVENTS", logs.size(), "%d", "kpi-icon-blue", "▥", () -> shell.navigate("reports"))
         );
-        kpis.getChildren().forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
+        HBox kpis = new HBox(14);
+        kpis.getChildren().addAll(kpiCards);
+        kpiCards.forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
+        UiAnimations.staggerIn(kpiCards, 65);
+
+        // Middle row: Activity Log + Role Distribution PieChart
+        HBox midRow = new HBox(16);
 
         VBox logCard = new VBox(12);
         logCard.getStyleClass().add("card");
+        HBox.setHgrow(logCard, Priority.ALWAYS);
         Label title = new Label("Recent System Activity (FR-20)");
         title.getStyleClass().add("section-title");
 
         TableView<ActivityLog> table = new TableView<>();
-        table.setPrefHeight(300);
+        table.setPrefHeight(290);
         table.setPlaceholder(new Label("No activity recorded yet."));
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
@@ -108,13 +122,32 @@ public class DashboardView extends ScrollPane {
         userCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getUsername()));
         TableColumn<ActivityLog, String> actCol = new TableColumn<>("Action");
         actCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getAction()));
+        actCol.setCellFactory(StatusBadgeCell.forStatus());
         TableColumn<ActivityLog, String> detCol = new TableColumn<>("Details");
         detCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDetails()));
         table.getColumns().addAll(timeCol, userCol, actCol, detCol);
         table.setItems(FXCollections.observableArrayList(logs));
-
         logCard.getChildren().addAll(title, table);
-        content.getChildren().addAll(kpis, logCard);
+
+        VBox chartCard = new VBox(10);
+        chartCard.getStyleClass().add("card");
+        chartCard.setPrefWidth(340);
+        Label cTitle = new Label("Users by Role");
+        cTitle.getStyleClass().add("section-title");
+        long admins = users.stream().filter(u -> u.getRole() == Role.ADMIN).count();
+        long teachers = users.stream().filter(u -> u.getRole() == Role.TEACHER).count();
+        long students = users.stream().filter(u -> u.getRole() == Role.STUDENT).count();
+        PieChart pie = new PieChart(FXCollections.observableArrayList(
+                new PieChart.Data("Students (" + students + ")", students),
+                new PieChart.Data("Teachers (" + teachers + ")", teachers),
+                new PieChart.Data("Admins (" + admins + ")", admins)
+        ));
+        pie.setLabelsVisible(false);
+        pie.setPrefHeight(270);
+        chartCard.getChildren().addAll(cTitle, pie);
+
+        midRow.getChildren().addAll(logCard, chartCard);
+        content.getChildren().addAll(kpis, midRow);
     }
 
     private void buildTeacherDashboard(VBox content, User teacher) {
@@ -123,17 +156,23 @@ public class DashboardView extends ScrollPane {
         List<PendingMarkingItem> pending = ctx.getRubricMarkingService().listPendingShortAnswers(teacher);
         long publishedCount = quizzes.stream().filter(q -> q.getStatus() == QuizStatus.PUBLISHED).count();
 
-        HBox kpis = new HBox(14,
-                kpiCard("MY COURSES", String.valueOf(courses.size()), "kpi-icon-blue", "C"),
-                kpiCard("TOTAL QUIZZES", String.valueOf(quizzes.size()), "kpi-icon-green", "Q"),
-                kpiCard("PUBLISHED QUIZZES", String.valueOf(publishedCount), "kpi-icon-blue", "P"),
-                kpiCard("WAITING MARKING", String.valueOf(pending.size()),
-                        pending.isEmpty() ? "kpi-icon-green" : "kpi-icon-red", "M")
+        List<Node> kpiCards = List.of(
+                kpiCard("MY COURSES", courses.size(), "%d", "kpi-icon-blue", "▤", () -> shell.navigate("courses")),
+                kpiCard("TOTAL QUIZZES", quizzes.size(), "%d", "kpi-icon-green", "✎", () -> shell.navigate("quizzes")),
+                kpiCard("PUBLISHED", publishedCount, "%d", "kpi-icon-blue", "✓", () -> shell.navigate("quizzes")),
+                kpiCard("WAITING MARKING", pending.size(), "%d",
+                        pending.isEmpty() ? "kpi-icon-green" : "kpi-icon-red", "!", () -> shell.navigate("marking"))
         );
-        kpis.getChildren().forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
+        HBox kpis = new HBox(14);
+        kpis.getChildren().addAll(kpiCards);
+        kpiCards.forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
+        UiAnimations.staggerIn(kpiCards, 65);
+
+        HBox midRow = new HBox(16);
 
         VBox quizCard = new VBox(12);
         quizCard.getStyleClass().add("card");
+        HBox.setHgrow(quizCard, Priority.ALWAYS);
         Label title = new Label("My Quizzes Overview");
         title.getStyleClass().add("section-title");
 
@@ -148,31 +187,57 @@ public class DashboardView extends ScrollPane {
         titleCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTitle()));
         TableColumn<Quiz, String> statusCol = new TableColumn<>("Status");
         statusCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getStatus().name()));
-        TableColumn<Quiz, String> marksCol = new TableColumn<>("Total Marks");
+        statusCol.setCellFactory(StatusBadgeCell.forStatus());
+        TableColumn<Quiz, String> marksCol = new TableColumn<>("Marks");
         marksCol.setCellValueFactory(c -> new SimpleStringProperty(String.format("%.1f", c.getValue().getTotalMarks())));
-        TableColumn<Quiz, String> closeCol = new TableColumn<>("Close Date");
-        closeCol.setCellValueFactory(c -> new SimpleStringProperty(ValidationUtil.formatDateTime(c.getValue().getCloseAt())));
-        table.getColumns().addAll(courseCol, titleCol, statusCol, marksCol, closeCol);
+        table.getColumns().addAll(courseCol, titleCol, statusCol, marksCol);
         table.setItems(FXCollections.observableArrayList(quizzes));
-
         quizCard.getChildren().addAll(title, table);
-        content.getChildren().addAll(kpis, quizCard);
+
+        // Class Pass Rate BarChart across quizzes
+        VBox chartCard = new VBox(10);
+        chartCard.getStyleClass().add("card");
+        chartCard.setPrefWidth(390);
+        Label cTitle = new Label("Quiz Pass Rate (%)");
+        cTitle.getStyleClass().add("section-title");
+
+        CategoryAxis xAxis = new CategoryAxis();
+        NumberAxis yAxis = new NumberAxis(0, 100, 25);
+        yAxis.setLabel("Pass %");
+        BarChart<String, Number> barChart = new BarChart<>(xAxis, yAxis);
+        barChart.setLegendVisible(false);
+        barChart.setPrefHeight(265);
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        for (Quiz q : quizzes) {
+            QuizAnalyticsReport rep = ctx.getAnalyticsService().getQuizAnalytics(teacher, q.getId());
+            if (rep.getGradedAttemptCount() > 0) {
+                String label = q.getTitle().length() > 14 ? q.getTitle().substring(0, 14) + "…" : q.getTitle();
+                series.getData().add(new XYChart.Data<>(label, rep.getPassRatePercentage()));
+            }
+        }
+        barChart.getData().add(series);
+        chartCard.getChildren().addAll(cTitle, barChart);
+
+        midRow.getChildren().addAll(quizCard, chartCard);
+        content.getChildren().addAll(kpis, midRow);
     }
 
     private void buildStudentDashboard(VBox content, User student) {
         List<Course> courses = ctx.getCourseService().getVisibleCourses(student);
         StudentProgressReport progress = ctx.getAnalyticsService().getStudentProgress(student);
 
-        HBox kpis = new HBox(14,
-                kpiCard("ENROLLED COURSES", String.valueOf(courses.size()), "kpi-icon-blue", "C"),
-                kpiCard("OVERALL AVERAGE", String.format("%.1f%%", progress.getOverallAveragePercentage()), "kpi-icon-green", "%"),
-                kpiCard("ATTEMPTS", String.valueOf(progress.getPastAttempts().size()), "kpi-icon-amber", "Q"),
-                kpiCard("WEAK TOPICS (<50%)", String.valueOf(progress.getWeakTopics().size()),
-                        progress.getWeakTopics().isEmpty() ? "kpi-icon-green" : "kpi-icon-red", "!")
+        List<Node> kpiCards = List.of(
+                kpiCard("ENROLLED COURSES", courses.size(), "%d", "kpi-icon-blue", "▤", () -> shell.navigate("courses")),
+                kpiCard("OVERALL AVERAGE", progress.getOverallAveragePercentage(), "%.1f%%", "kpi-icon-green", "%", null),
+                kpiCard("QUIZ ATTEMPTS", progress.getPastAttempts().size(), "%d", "kpi-icon-amber", "✎", () -> shell.navigate("student-quizzes")),
+                kpiCard("WEAK TOPICS (<50%)", progress.getWeakTopics().size(), "%d",
+                        progress.getWeakTopics().isEmpty() ? "kpi-icon-green" : "kpi-icon-red", "!", null)
         );
-        kpis.getChildren().forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
+        HBox kpis = new HBox(14);
+        kpis.getChildren().addAll(kpiCards);
+        kpiCards.forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
+        UiAnimations.staggerIn(kpiCards, 65);
 
-        // Middle Row: Past Attempts + Topic Mastery
         HBox midRow = new HBox(16);
 
         VBox attemptsCard = new VBox(10);
@@ -191,10 +256,10 @@ public class DashboardView extends ScrollPane {
         TableColumn<Attempt, String> stCol = new TableColumn<>("Status");
         stCol.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().getStatus() == AttemptStatus.GRADED ? "Graded" : "Pending"));
+        stCol.setCellFactory(StatusBadgeCell.forStatus());
         TableColumn<Attempt, String> scCol = new TableColumn<>("Score");
         scCol.setCellValueFactory(c -> {
             Attempt a = c.getValue();
-            // FR-14: Show score & percentage ONLY after all answers are marked
             if (a.getStatus() != AttemptStatus.GRADED) {
                 return new SimpleStringProperty("Pending teacher marking");
             }
@@ -206,6 +271,7 @@ public class DashboardView extends ScrollPane {
 
         Button viewResBtn = new Button("View Selected Result & Feedback");
         viewResBtn.getStyleClass().add("btn-secondary");
+        UiAnimations.addPressScale(viewResBtn);
         viewResBtn.setOnAction(e -> {
             Attempt selected = attTable.getSelectionModel().getSelectedItem();
             if (selected == null) {
@@ -232,10 +298,10 @@ public class DashboardView extends ScrollPane {
         });
         attemptsCard.getChildren().addAll(attTitle, attTable, viewResBtn);
 
-        // Topic Mastery Card
+        // Topic Mastery Card with Smooth Animated Progress Bars
         VBox topicsCard = new VBox(12);
         topicsCard.getStyleClass().add("card");
-        topicsCard.setPrefWidth(360);
+        topicsCard.setPrefWidth(370);
         Label topTitle = new Label("Average Score per Topic");
         topTitle.getStyleClass().add("section-title");
         topicsCard.getChildren().add(topTitle);
@@ -244,14 +310,22 @@ public class DashboardView extends ScrollPane {
             topicsCard.getChildren().add(new Label("Complete a graded quiz to see topic mastery."));
         } else {
             for (TopicPerformance tp : progress.getTopicPerformances()) {
-                VBox row = new VBox(4);
-                Label lbl = new Label(String.format("%s — %.1f%% %s",
-                        tp.getTopic(), tp.getAveragePercentage(), tp.isWeak() ? "(Weak)" : ""));
+                VBox row = new VBox(5);
+                HBox labelRow = new HBox(8);
+                labelRow.setAlignment(Pos.CENTER_LEFT);
+                Label lbl = new Label(tp.getTopic());
                 lbl.setStyle(tp.isWeak() ? "-fx-text-fill: #DC2626; -fx-font-weight: bold;" : "-fx-text-fill: #334155; -fx-font-weight: 600;");
-                ProgressBar bar = new ProgressBar(Math.min(1.0, tp.getAveragePercentage() / 100.0));
+                Region sp = new Region();
+                HBox.setHgrow(sp, Priority.ALWAYS);
+                Label pct = new Label(String.format("%.1f%%", tp.getAveragePercentage()));
+                pct.getStyleClass().add(tp.isWeak() ? "badge-danger" : "badge-info");
+                labelRow.getChildren().addAll(lbl, sp, pct);
+
+                ProgressBar bar = new ProgressBar(0);
                 bar.setMaxWidth(Double.MAX_VALUE);
                 bar.setStyle(tp.isWeak() ? "-fx-accent: #EF4444;" : "-fx-accent: #0E8EE9;");
-                row.getChildren().addAll(lbl, bar);
+                UiAnimations.animateProgress(bar, tp.getAveragePercentage() / 100.0, 550);
+                row.getChildren().addAll(labelRow, bar);
                 topicsCard.getChildren().add(row);
             }
         }
@@ -270,9 +344,10 @@ public class DashboardView extends ScrollPane {
             great.getStyleClass().add("banner-success");
             weakCard.getChildren().add(great);
         } else {
+            List<Node> recBoxes = new ArrayList<>();
             for (WeakTopicRecommendation rec : progress.getWeakTopics()) {
                 VBox topicBox = new VBox(8);
-                topicBox.setStyle("-fx-background-color: #FEF2F2; -fx-border-color: #FECACA; -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 14;");
+                topicBox.setStyle("-fx-background-color: #FEF2F2; -fx-border-color: #FECACA; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 14;");
                 Label header = new Label(String.format("%s — Current Average: %.1f%% (Up to 3 Practice Questions)",
                         rec.getTopic(), rec.getAveragePercentage()));
                 header.setStyle("-fx-text-fill: #991B1B; -fx-font-weight: bold; -fx-font-size: 13.5px;");
@@ -280,7 +355,7 @@ public class DashboardView extends ScrollPane {
 
                 int idx = 1;
                 for (Question pq : rec.getPracticeQuestions()) {
-                    VBox qRow = new VBox(4);
+                    VBox qRow = new VBox(5);
                     Label qLbl = new Label(String.format("%d. [%s · %s] %s",
                             idx++, pq.getType().getDisplayName(), pq.getDifficulty(), pq.getText()));
                     qLbl.setWrapText(true);
@@ -294,32 +369,37 @@ public class DashboardView extends ScrollPane {
 
                     Button toggle = new Button("Reveal Answer");
                     toggle.getStyleClass().add("btn-secondary");
+                    UiAnimations.addPressScale(toggle);
                     toggle.setOnAction(e -> {
                         boolean show = !ansLbl.isVisible();
                         ansLbl.setVisible(show);
                         ansLbl.setManaged(show);
+                        if (show) UiAnimations.fadeSlideIn(ansLbl, 6, 180);
                         toggle.setText(show ? "Hide Answer" : "Reveal Answer");
                     });
                     qRow.getChildren().addAll(qLbl, toggle, ansLbl);
                     topicBox.getChildren().add(qRow);
                 }
+                recBoxes.add(topicBox);
                 weakCard.getChildren().add(topicBox);
             }
+            UiAnimations.staggerIn(recBoxes, 80);
         }
 
         content.getChildren().addAll(kpis, midRow, weakCard);
     }
 
-    private HBox kpiCard(String label, String value, String iconClass, String iconText) {
+    private HBox kpiCard(String label, double numericValue, String format, String iconClass, String iconText, Runnable onClick) {
         HBox card = new HBox(12);
-        card.getStyleClass().add("card");
+        card.getStyleClass().add("kpi-card");
         card.setAlignment(Pos.CENTER_LEFT);
 
         VBox texts = new VBox(4);
         Label l = new Label(label);
         l.getStyleClass().add("kpi-label");
-        Label v = new Label(value);
+        Label v = new Label("0");
         v.getStyleClass().add("kpi-value");
+        UiAnimations.animateNumber(v, numericValue, format, 460);
         texts.getChildren().addAll(l, v);
         HBox.setHgrow(texts, Priority.ALWAYS);
 
@@ -327,6 +407,10 @@ public class DashboardView extends ScrollPane {
         icon.getStyleClass().add(iconClass);
 
         card.getChildren().addAll(texts, icon);
+        UiAnimations.addHoverLift(card);
+        if (onClick != null) {
+            card.setOnMouseClicked(e -> onClick.run());
+        }
         return card;
     }
 }

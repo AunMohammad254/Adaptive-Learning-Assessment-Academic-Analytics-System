@@ -9,6 +9,8 @@ import com.adaptivelearning.model.question.ShortAnswerQuestion;
 import com.adaptivelearning.model.question.TrueFalseQuestion;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.StatusBadgeCell;
+import com.adaptivelearning.ui.UiAnimations;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -134,10 +136,12 @@ public class QuestionBankView extends HBox {
         textCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getText()));
         TableColumn<Question, String> typeCol = new TableColumn<>("Type");
         typeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getType().getDisplayName()));
+        typeCol.setCellFactory(StatusBadgeCell.forStatus());
         TableColumn<Question, String> topicCol = new TableColumn<>("Topic");
         topicCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTopic()));
         TableColumn<Question, String> diffCol = new TableColumn<>("Difficulty");
         diffCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDifficulty().name()));
+        diffCol.setCellFactory(StatusBadgeCell.forStatus());
         TableColumn<Question, Number> marksCol = new TableColumn<>("Marks");
         marksCol.setCellValueFactory(c -> new SimpleDoubleProperty(c.getValue().getMarks()));
 
@@ -471,6 +475,7 @@ public class QuestionBankView extends HBox {
         formError.setText(msg);
         formError.setVisible(true);
         formError.setManaged(true);
+        UiAnimations.shake(formError);
     }
 
     private void hideFormError() {
@@ -483,5 +488,6 @@ public class QuestionBankView extends HBox {
         statusBanner.setText(msg);
         statusBanner.setVisible(true);
         statusBanner.setManaged(true);
+        UiAnimations.fadeSlideIn(statusBanner, 6, 180);
     }
 }

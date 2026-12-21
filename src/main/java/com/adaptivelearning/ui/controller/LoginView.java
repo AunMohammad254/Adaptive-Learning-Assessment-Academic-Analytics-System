@@ -4,13 +4,16 @@ import com.adaptivelearning.exception.AppException;
 import com.adaptivelearning.exception.ValidationException;
 import com.adaptivelearning.model.User;
 import com.adaptivelearning.ui.AppContext;
+import com.adaptivelearning.ui.UiAnimations;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
+import java.util.List;
+
 /**
- * Eduva-styled split-screen Login view (UC-01, FR-01, NFR-05).
+ * Eduva-styled split-screen Login view with floating dashboard preview card and smooth micro-animations (UC-01, FR-01, NFR-05).
  */
 public class LoginView extends HBox {
     private final AppContext ctx;
@@ -19,35 +22,38 @@ public class LoginView extends HBox {
     private final Label usernameError = new Label();
     private final Label passwordError = new Label();
     private final Label generalError = new Label();
+    private VBox rightFormCard;
 
     public LoginView(AppContext ctx) {
         this.ctx = ctx;
         getStyleClass().add("login-root");
-        setPadding(new Insets(24));
-        setSpacing(28);
+        setPadding(new Insets(26));
+        setSpacing(26);
         setAlignment(Pos.CENTER);
 
         VBox leftHero = buildHeroPanel();
-        VBox rightForm = buildLoginForm();
+        rightFormCard = buildLoginForm();
 
         HBox.setHgrow(leftHero, Priority.ALWAYS);
-        HBox.setHgrow(rightForm, Priority.ALWAYS);
+        HBox.setHgrow(rightFormCard, Priority.ALWAYS);
         leftHero.setMaxWidth(Double.MAX_VALUE);
-        rightForm.setMaxWidth(520);
+        rightFormCard.setMaxWidth(500);
 
-        getChildren().addAll(leftHero, rightForm);
+        getChildren().addAll(leftHero, rightFormCard);
+
+        UiAnimations.staggerIn(List.of(leftHero, rightFormCard), 90);
     }
 
     private VBox buildHeroPanel() {
-        VBox hero = new VBox(18);
+        VBox hero = new VBox(16);
         hero.getStyleClass().add("login-hero");
         hero.setAlignment(Pos.CENTER_LEFT);
-        hero.setPrefWidth(540);
+        hero.setPrefWidth(560);
 
         HBox brandRow = new HBox(10);
         brandRow.setAlignment(Pos.CENTER_LEFT);
         Label badge = new Label("e");
-        badge.setStyle("-fx-background-color: #FFFFFF; -fx-text-fill: #23477D; -fx-font-size: 20px; -fx-font-weight: bold; -fx-background-radius: 10; -fx-min-width: 38; -fx-min-height: 38; -fx-alignment: center;");
+        badge.setStyle("-fx-background-color: #FFFFFF; -fx-text-fill: #23477D; -fx-font-size: 20px; -fx-font-weight: bold; -fx-background-radius: 11; -fx-min-width: 40; -fx-min-height: 40; -fx-alignment: center;");
         Label brand = new Label("eduva");
         brand.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 26px; -fx-font-weight: bold;");
         brandRow.getChildren().addAll(badge, brand);
@@ -55,40 +61,72 @@ public class LoginView extends HBox {
         Label headline = new Label("Powerful Tools for\nModern Education");
         headline.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 32px; -fx-font-weight: bold;");
 
-        Label sub = new Label("Adaptive Learning, Assessment & Academic Analytics System.\nManage courses, question banks, timed quizzes, rubric marking, and personalized weak-topic practice.");
+        Label sub = new Label("Simplify course management, timed assessments, rubric marking, and adaptive weak-topic analytics in one desktop workspace.");
         sub.setWrapText(true);
-        sub.setStyle("-fx-text-fill: #DCEEFF; -fx-font-size: 14px;");
+        sub.setStyle("-fx-text-fill: #DCEEFF; -fx-font-size: 13.5px;");
 
-        VBox featureBox = new VBox(10);
-        featureBox.setPadding(new Insets(16, 0, 0, 0));
-        featureBox.getChildren().addAll(
-                heroPill("Role-based workspaces for Admin, Teacher & Student"),
-                heroPill("Auto-graded MCQ & True/False + Rubric Short-Answer Marking"),
-                heroPill("Adaptive Weak-Topic Practice & Class Analytics with CSV Export"),
-                heroPill("Local SQLite Persistence & Salted PBKDF2 Authentication")
+        // Floating Mini-Dashboard Preview Card (inspired by Eduva Figma Login Screenshot)
+        VBox previewCard = new VBox(12);
+        previewCard.setStyle("-fx-background-color: rgba(255,255,255,0.96); -fx-background-radius: 14; -fx-padding: 16; -fx-effect: dropshadow(gaussian, rgba(7,16,38,0.22), 20, 0, 0, 8);");
+
+        HBox miniHeader = new HBox(8);
+        miniHeader.setAlignment(Pos.CENTER_LEFT);
+        Label liveDot = new Label("●");
+        liveDot.setStyle("-fx-text-fill: #16A34A; -fx-font-size: 11px;");
+        Label previewTitle = new Label("Academic Analytics Preview");
+        previewTitle.setStyle("-fx-text-fill: #0F172A; -fx-font-weight: bold; -fx-font-size: 13px;");
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        Label pill = new Label("SQLite · JavaFX 21");
+        pill.getStyleClass().add("badge-info");
+        miniHeader.getChildren().addAll(liveDot, previewTitle, sp, pill);
+
+        HBox miniKpis = new HBox(10,
+                miniStat("Auto-Grading", "MCQ & T/F", "#EBF4FF", "#23477D"),
+                miniStat("Rubric Marking", "Short Answer", "#ECFDF5", "#15803D"),
+                miniStat("Adaptive", "Weak Topics", "#FFFBEB", "#B45309")
         );
+        miniKpis.getChildren().forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
 
-        hero.getChildren().addAll(brandRow, headline, sub, featureBox);
+        // Mini bar chart visual
+        HBox bars = new HBox(10);
+        bars.setAlignment(Pos.BOTTOM_CENTER);
+        bars.setPrefHeight(54);
+        bars.setPadding(new Insets(6, 4, 0, 4));
+        double[] heights = {24, 38, 30, 48, 42, 52, 36};
+        for (int i = 0; i < heights.length; i++) {
+            Region bar = new Region();
+            bar.setPrefWidth(26);
+            bar.setPrefHeight(heights[i]);
+            bar.setMaxHeight(heights[i]);
+            String color = (i % 2 == 0) ? "#23477D" : "#0E8EE9";
+            bar.setStyle("-fx-background-color: " + color + "; -fx-background-radius: 5 5 2 2;");
+            HBox.setHgrow(bar, Priority.ALWAYS);
+            bars.getChildren().add(bar);
+        }
+
+        previewCard.getChildren().addAll(miniHeader, miniKpis, bars);
+        UiAnimations.addHoverLift(previewCard);
+
+        hero.getChildren().addAll(brandRow, headline, sub, previewCard);
         return hero;
     }
 
-    private HBox heroPill(String text) {
-        HBox pill = new HBox(10);
-        pill.setAlignment(Pos.CENTER_LEFT);
-        pill.setStyle("-fx-background-color: rgba(255,255,255,0.14); -fx-background-radius: 10; -fx-padding: 10 14 10 14;");
-        Label dot = new Label("●");
-        dot.setStyle("-fx-text-fill: #7DD3FC; -fx-font-size: 10px;");
-        Label lbl = new Label(text);
-        lbl.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 13px;");
-        lbl.setWrapText(true);
-        pill.getChildren().addAll(dot, lbl);
-        return pill;
+    private VBox miniStat(String title, String val, String bg, String fg) {
+        VBox box = new VBox(2);
+        box.setStyle("-fx-background-color: " + bg + "; -fx-background-radius: 10; -fx-padding: 10;");
+        Label t = new Label(title);
+        t.setStyle("-fx-font-size: 10.5px; -fx-text-fill: #64748B; -fx-font-weight: bold;");
+        Label v = new Label(val);
+        v.setStyle("-fx-font-size: 13px; -fx-text-fill: " + fg + "; -fx-font-weight: bold;");
+        box.getChildren().addAll(t, v);
+        return box;
     }
 
     private VBox buildLoginForm() {
-        VBox box = new VBox(14);
+        VBox box = new VBox(13);
+        box.getStyleClass().add("login-card");
         box.setAlignment(Pos.CENTER_LEFT);
-        box.setPadding(new Insets(36));
 
         Label welcome = new Label("Welcome Back");
         welcome.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
@@ -119,19 +157,23 @@ public class LoginView extends HBox {
         Button signInBtn = new Button("Sign In");
         signInBtn.getStyleClass().add("btn-primary");
         signInBtn.setMaxWidth(Double.MAX_VALUE);
+        signInBtn.setStyle("-fx-padding: 12 18 12 18; -fx-font-size: 14px;");
+        UiAnimations.addPressScale(signInBtn);
         signInBtn.setOnAction(e -> handleLogin());
 
         // Quick-fill demo credentials card (NFR-07 fictional demo accounts)
         VBox demoCard = new VBox(8);
         demoCard.setStyle("-fx-background-color: #F4F7FC; -fx-border-color: #E2ECF7; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 14;");
-        Label demoTitle = new Label("DEMO ACCOUNTS (CLICK TO FILL)");
-        demoTitle.setStyle("-fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #294978;");
+        Label demoTitle = new Label("QUICK DEMO SIGN-IN (CLICK ROLE TO FILL)");
+        demoTitle.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: #294978;");
 
         HBox quickButtons = new HBox(8,
                 demoFillBtn("Admin", "admin", "admin123"),
                 demoFillBtn("Teacher", "teacher1", "teacher123"),
                 demoFillBtn("Student", "student1", "student123")
         );
+        quickButtons.getChildren().forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
+
         Label demoNote = new Label("admin/admin123  ·  teacher1/teacher123  ·  student1/student123");
         demoNote.setStyle("-fx-font-size: 11px; -fx-text-fill: #64748B;");
         demoCard.getChildren().addAll(demoTitle, quickButtons, demoNote);
@@ -152,6 +194,8 @@ public class LoginView extends HBox {
     private Button demoFillBtn(String label, String user, String pass) {
         Button b = new Button(label);
         b.getStyleClass().add("btn-secondary");
+        b.setMaxWidth(Double.MAX_VALUE);
+        UiAnimations.addPressScale(b);
         b.setOnAction(e -> {
             usernameField.setText(user);
             passwordField.setText(pass);
@@ -190,14 +234,17 @@ public class LoginView extends HBox {
                 passwordError.setVisible(true);
                 passwordError.setManaged(true);
             }
+            UiAnimations.shake(rightFormCard);
         } catch (AppException ex) {
             generalError.setText(ex.getMessage());
             generalError.setVisible(true);
             generalError.setManaged(true);
+            UiAnimations.shake(rightFormCard);
         } catch (Exception ex) {
             generalError.setText("Unexpected sign-in error: " + ex.getMessage());
             generalError.setVisible(true);
             generalError.setManaged(true);
+            UiAnimations.shake(rightFormCard);
         }
     }
 }

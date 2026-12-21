@@ -9,6 +9,7 @@ import com.adaptivelearning.model.question.Question;
 import com.adaptivelearning.model.question.TrueFalseQuestion;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.UiAnimations;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.geometry.Insets;
@@ -41,6 +42,7 @@ public class TakeQuizView extends BorderPane {
 
     private final Label progressLabel = new Label();
     private final Label timerLabel = new Label();
+    private final ProgressBar completionBar = new ProgressBar(0);
     private final VBox questionHost = new VBox(14);
     private final FlowPane navPills = new FlowPane(8, 8);
     private final Button prevBtn = new Button("← Previous");
@@ -124,8 +126,14 @@ public class TakeQuizView extends BorderPane {
 
         HBox bottomBar = new HBox(10, prevBtn, nextBtn, spacer, submitBtn);
         bottomBar.setAlignment(Pos.CENTER_LEFT);
+        UiAnimations.addPressScale(prevBtn);
+        UiAnimations.addPressScale(nextBtn);
+        UiAnimations.addPressScale(submitBtn);
 
-        card.getChildren().addAll(questionHost, bottomBar);
+        completionBar.setMaxWidth(Double.MAX_VALUE);
+        completionBar.setStyle("-fx-accent: #0E8EE9;");
+
+        card.getChildren().addAll(completionBar, questionHost, bottomBar);
         return card;
     }
 
@@ -144,6 +152,7 @@ public class TakeQuizView extends BorderPane {
     }
 
     private void renderQuestion(int index) {
+        int direction = index >= currentIndex ? 1 : -1;
         currentIndex = index;
         Question q = questions.get(index);
         progressLabel.setText("Question " + (index + 1) + " of " + questions.size());
@@ -224,9 +233,12 @@ public class TakeQuizView extends BorderPane {
         }
 
         refreshNavigatorPills();
+        UiAnimations.slideHorizontal(questionHost, direction * 18, 200);
     }
 
     private void refreshNavigatorPills() {
+        double pct = questions.isEmpty() ? 0.0 : (double) countAnswered() / questions.size();
+        completionBar.setProgress(pct);
         navPills.getChildren().clear();
         for (int i = 0; i < questions.size(); i++) {
             final int idx = i;
@@ -264,6 +276,9 @@ public class TakeQuizView extends BorderPane {
         timerLabel.setText(String.format("Time Left: %02d:%02d", mins, secs));
         if (remainingSeconds <= 60) {
             timerLabel.getStyleClass().setAll("timer-pill");
+            if (remainingSeconds % 5 == 0) {
+                UiAnimations.pulseOnce(timerLabel);
+            }
         } else {
             timerLabel.getStyleClass().setAll("timer-pill-safe");
         }

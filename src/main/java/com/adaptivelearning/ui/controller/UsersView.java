@@ -6,6 +6,8 @@ import com.adaptivelearning.model.Role;
 import com.adaptivelearning.model.User;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.StatusBadgeCell;
+import com.adaptivelearning.ui.UiAnimations;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
@@ -72,8 +74,10 @@ public class UsersView extends HBox {
         nameCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getFullName()));
         TableColumn<User, String> roleCol = new TableColumn<>("Role");
         roleCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getRole().name()));
+        roleCol.setCellFactory(StatusBadgeCell.forStatus());
         TableColumn<User, String> activeCol = new TableColumn<>("Status");
         activeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().isActive() ? "Active" : "Deactivated"));
+        activeCol.setCellFactory(StatusBadgeCell.forStatus());
         table.getColumns().addAll(userCol, nameCol, roleCol, activeCol);
 
         table.getSelectionModel().selectedItemProperty().addListener((obs, o, sel) -> {
@@ -207,6 +211,7 @@ public class UsersView extends HBox {
         formError.setText(msg);
         formError.setVisible(true);
         formError.setManaged(true);
+        UiAnimations.shake(formError);
     }
 
     private void hideFormError() {
@@ -219,5 +224,6 @@ public class UsersView extends HBox {
         statusBanner.setText(msg);
         statusBanner.setVisible(true);
         statusBanner.setManaged(true);
+        UiAnimations.fadeSlideIn(statusBanner, 6, 180);
     }
 }

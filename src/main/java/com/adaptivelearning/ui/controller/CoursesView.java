@@ -8,6 +8,8 @@ import com.adaptivelearning.model.Role;
 import com.adaptivelearning.model.User;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.StatusBadgeCell;
+import com.adaptivelearning.ui.UiAnimations;
 import com.adaptivelearning.util.ValidationUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -97,6 +99,7 @@ public class CoursesView extends HBox {
         teacherCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTeacherName()));
         TableColumn<Course, String> statusCol = new TableColumn<>("Status");
         statusCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().isArchived() ? "Archived" : "Active"));
+        statusCol.setCellFactory(StatusBadgeCell.forStatus());
         courseTable.getColumns().addAll(codeCol, titleCol, teacherCol, statusCol);
 
         courseTable.getSelectionModel().selectedItemProperty().addListener((obs, o, sel) -> {
@@ -310,5 +313,7 @@ public class CoursesView extends HBox {
         statusBanner.setText(msg);
         statusBanner.setVisible(true);
         statusBanner.setManaged(true);
+        if (success) UiAnimations.fadeSlideIn(statusBanner, 6, 180);
+        else UiAnimations.shake(statusBanner);
     }
 }

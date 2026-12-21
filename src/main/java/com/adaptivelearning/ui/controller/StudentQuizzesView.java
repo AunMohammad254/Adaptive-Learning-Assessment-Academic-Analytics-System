@@ -5,6 +5,8 @@ import com.adaptivelearning.model.AttemptStatus;
 import com.adaptivelearning.model.Quiz;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.StatusBadgeCell;
+import com.adaptivelearning.ui.UiAnimations;
 import com.adaptivelearning.util.ValidationUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -61,6 +63,7 @@ public class StudentQuizzesView extends VBox {
         windowCol.setCellValueFactory(c -> new SimpleStringProperty(ValidationUtil.formatDateTime(c.getValue().getCloseAt())));
         TableColumn<Quiz, String> statusCol = new TableColumn<>("Availability");
         statusCol.setCellValueFactory(c -> new SimpleStringProperty(describeStatus(c.getValue())));
+        statusCol.setCellFactory(StatusBadgeCell.forStatus());
         table.getColumns().addAll(courseCol, titleCol, timeCol, windowCol, statusCol);
 
         getChildren().addAll(header, statusBanner, table);
@@ -118,5 +121,6 @@ public class StudentQuizzesView extends VBox {
         statusBanner.setText(msg);
         statusBanner.setVisible(true);
         statusBanner.setManaged(true);
+        UiAnimations.shake(statusBanner);
     }
 }

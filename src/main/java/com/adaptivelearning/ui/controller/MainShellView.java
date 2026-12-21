@@ -4,6 +4,7 @@ import com.adaptivelearning.model.Quiz;
 import com.adaptivelearning.model.Role;
 import com.adaptivelearning.model.User;
 import com.adaptivelearning.ui.AppContext;
+import com.adaptivelearning.ui.UiAnimations;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -15,7 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Eduva-styled application shell with role-based white sidebar, top header bar, and content router (FR-01).
+ * Eduva-styled application shell with role-based white sidebar, icons, smooth screen transitions, and top header bar (FR-01).
  */
 public class MainShellView extends BorderPane {
     private final AppContext ctx;
@@ -30,16 +31,16 @@ public class MainShellView extends BorderPane {
         setLeft(buildSidebar());
         setTop(buildTopbar());
         setCenter(contentHost);
-        contentHost.setPadding(new Insets(22, 26, 22, 26));
+        contentHost.setPadding(new Insets(20, 26, 22, 26));
 
         navigate("dashboard");
     }
 
     private VBox buildSidebar() {
         User user = ctx.getCurrentUser();
-        VBox sidebar = new VBox(18);
+        VBox sidebar = new VBox(14);
         sidebar.getStyleClass().add("sidebar");
-        sidebar.setPrefWidth(232);
+        sidebar.setPrefWidth(242);
 
         // Brand Header
         HBox brandRow = new HBox(10);
@@ -50,44 +51,60 @@ public class MainShellView extends BorderPane {
         VBox brandTexts = new VBox(1);
         Label brandName = new Label("eduva");
         brandName.getStyleClass().add("brand-title");
-        Label roleSub = new Label(user.getRole().name() + " PORTAL");
+        Label roleSub = new Label(user.getRole().name() + " WORKSPACE");
         roleSub.getStyleClass().add("brand-subtitle");
         brandTexts.getChildren().addAll(brandName, roleSub);
         brandRow.getChildren().addAll(icon, brandTexts);
 
-        // Role-specific menu items (FR-01)
+        Label menuLabel = new Label("NAVIGATION");
+        menuLabel.getStyleClass().add("nav-section-label");
+
+        // Role-specific menu items with crisp icons (FR-01)
         Role role = user.getRole();
-        addNav("dashboard", "Dashboard");
+        addNav("dashboard", "⊞   Dashboard");
         if (role == Role.ADMIN) {
-            addNav("users", "User Accounts");
-            addNav("courses", "Courses & Enrollments");
-            addNav("reports", "Analytics & Logs");
+            addNav("users", "◉   User Accounts");
+            addNav("courses", "▤   Courses & Enrollments");
+            addNav("reports", "▥   Analytics & Logs");
         } else if (role == Role.TEACHER) {
-            addNav("courses", "My Courses");
-            addNav("questions", "Question Bank");
-            addNav("quizzes", "Quiz Builder");
-            addNav("marking", "Rubric Marking");
-            addNav("reports", "Reports & CSV");
+            addNav("courses", "▤   My Courses");
+            addNav("questions", "☰   Question Bank");
+            addNav("quizzes", "✎   Quiz Builder");
+            int pendingCount = ctx.getRubricMarkingService().listPendingShortAnswers(user).size();
+            addNav("marking", pendingCount > 0 ? "✓   Rubric Marking (" + pendingCount + ")" : "✓   Rubric Marking");
+            addNav("reports", "▥   Reports & CSV");
         } else if (role == Role.STUDENT) {
-            addNav("courses", "My Courses");
-            addNav("student-quizzes", "Quizzes");
+            addNav("courses", "▤   My Courses");
+            addNav("student-quizzes", "✎   Quizzes");
         }
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
 
-        Button logoutBtn = new Button("Sign Out");
+        // Clean Eduva Sidebar Info Card
+        VBox infoCard = new VBox(4);
+        infoCard.getStyleClass().add("sidebar-info-card");
+        Label infoTitle = new Label("Adaptive Learning");
+        infoTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 12px; -fx-text-fill: #1E3A68;");
+        Label infoSub = new Label("Local SQLite · Saved automatically");
+        infoSub.setStyle("-fx-font-size: 11px; -fx-text-fill: #64748B;");
+        infoSub.setWrapText(true);
+        infoCard.getChildren().addAll(infoTitle, infoSub);
+
+        Button logoutBtn = new Button("⏻   Sign Out");
         logoutBtn.getStyleClass().add("btn-danger");
         logoutBtn.setMaxWidth(Double.MAX_VALUE);
+        UiAnimations.addPressScale(logoutBtn);
         logoutBtn.setOnAction(e -> ctx.showLogin());
 
-        sidebar.getChildren().addAll(brandRow, navContainer, spacer, logoutBtn);
+        sidebar.getChildren().addAll(brandRow, menuLabel, navContainer, spacer, infoCard, logoutBtn);
         return sidebar;
     }
 
     private void addNav(String key, String label) {
         Button btn = new Button(label);
         btn.getStyleClass().add("nav-btn");
+        UiAnimations.addPressScale(btn);
         btn.setOnAction(e -> navigate(key));
         navButtons.put(key, btn);
         navContainer.getChildren().add(btn);
@@ -118,6 +135,7 @@ public class MainShellView extends BorderPane {
         uRole.setStyle("-fx-font-size: 10.5px; -fx-text-fill: #64748B;");
         userMeta.getChildren().addAll(uName, uRole);
         userPill.getChildren().addAll(avatar, userMeta);
+        UiAnimations.addHoverLift(userPill);
 
         topbar.getChildren().addAll(titles, spacer, userPill);
         return topbar;
@@ -134,7 +152,7 @@ public class MainShellView extends BorderPane {
         Node view;
         switch (key) {
             case "dashboard" -> {
-                setHeader("Dashboard", "Overview and key insights for " + ctx.getCurrentUser().getFullName());
+                setHeader("Dashboard", "Overview and real-time insights for " + ctx.getCurrentUser().getFullName());
                 view = new DashboardView(ctx, this);
             }
             case "users" -> {
@@ -174,11 +192,14 @@ public class MainShellView extends BorderPane {
             }
         }
         contentHost.getChildren().setAll(view);
+        UiAnimations.fadeSlideIn(view, 12, 220);
     }
 
     public void launchTakeQuiz(Quiz quiz) {
         setHeader("Taking Quiz: " + quiz.getTitle(), "Answer all questions before the countdown reaches 00:00");
-        contentHost.getChildren().setAll(new TakeQuizView(ctx, this, quiz));
+        Node view = new TakeQuizView(ctx, this, quiz);
+        contentHost.getChildren().setAll(view);
+        UiAnimations.fadeSlideIn(view, 14, 240);
     }
 
     private void setHeader(String title, String subtitle) {
