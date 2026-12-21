@@ -37,6 +37,9 @@ public class AppContext {
 
     public AppContext(Stage primaryStage, Path dbPath) {
         this.primaryStage = primaryStage;
+        if (primaryStage != null && primaryStage.getIcons().isEmpty()) {
+            primaryStage.getIcons().add(AppLogo.createWindowIcon(64));
+        }
 
         this.databaseManager = dbPath != null ? new DatabaseManager(dbPath) : new DatabaseManager();
         this.databaseManager.initializeSchema();
@@ -100,13 +103,13 @@ public class AppContext {
 
     public void showLogin() {
         sessionContext.clear();
-        primaryStage.setTitle("Eduva · Adaptive Learning System — Sign In");
+        primaryStage.setTitle("AdaptiveLearn · Adaptive Learning System — Sign In");
         setRoot(new com.adaptivelearning.ui.controller.LoginView(this), 1180, 740);
     }
 
     public void showMainShell() {
         User user = sessionContext.getCurrentUser();
-        primaryStage.setTitle("Eduva · Adaptive Learning System (" + user.getRole() + ")");
+        primaryStage.setTitle("AdaptiveLearn · Adaptive Learning System (" + user.getRole() + ")");
         setRoot(new com.adaptivelearning.ui.controller.MainShellView(this), 1240, 780);
     }
 

@@ -4,6 +4,7 @@ import com.adaptivelearning.exception.AppException;
 import com.adaptivelearning.exception.ValidationException;
 import com.adaptivelearning.model.User;
 import com.adaptivelearning.ui.AppContext;
+import com.adaptivelearning.ui.AppLogo;
 import com.adaptivelearning.ui.UiAnimations;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -50,13 +51,12 @@ public class LoginView extends HBox {
         hero.setAlignment(Pos.CENTER_LEFT);
         hero.setPrefWidth(560);
 
-        HBox brandRow = new HBox(10);
+        HBox brandRow = new HBox(12);
         brandRow.setAlignment(Pos.CENTER_LEFT);
-        Label badge = new Label("e");
-        badge.setStyle("-fx-background-color: #FFFFFF; -fx-text-fill: #23477D; -fx-font-size: 20px; -fx-font-weight: bold; -fx-background-radius: 11; -fx-min-width: 40; -fx-min-height: 40; -fx-alignment: center;");
-        Label brand = new Label("eduva");
-        brand.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 26px; -fx-font-weight: bold;");
-        brandRow.getChildren().addAll(badge, brand);
+        AppLogo logoMark = new AppLogo(44);
+        Label brand = new Label("AdaptiveLearn");
+        brand.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 24px; -fx-font-weight: bold;");
+        brandRow.getChildren().addAll(logoMark, brand);
 
         Label headline = new Label("Powerful Tools for\nModern Education");
         headline.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 32px; -fx-font-weight: bold;");

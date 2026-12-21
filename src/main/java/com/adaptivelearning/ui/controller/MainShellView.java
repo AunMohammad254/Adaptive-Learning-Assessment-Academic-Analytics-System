@@ -6,6 +6,7 @@ import com.adaptivelearning.model.Quiz;
 import com.adaptivelearning.model.Role;
 import com.adaptivelearning.model.User;
 import com.adaptivelearning.ui.AppContext;
+import com.adaptivelearning.ui.AppLogo;
 import com.adaptivelearning.ui.DialogUtil;
 import com.adaptivelearning.ui.HelpShortcutsDialog;
 import com.adaptivelearning.ui.UiAnimations;
@@ -44,7 +45,7 @@ public class MainShellView extends BorderPane {
     private VBox sidebar;
     private VBox brandHeader;
     private HBox brandRow;
-    private Label brandIcon;
+    private AppLogo brandIcon;
     private VBox brandTexts;
     private Region brandSpacer;
     private Button collapseBtn;
@@ -92,13 +93,13 @@ public class MainShellView extends BorderPane {
         brandRow = new HBox(10);
         brandRow.setAlignment(Pos.CENTER_LEFT);
         brandRow.setPadding(new Insets(0, 0, 4, 2));
-        brandIcon = new Label("e");
-        brandIcon.getStyleClass().add("brand-icon");
+        brandIcon = new AppLogo(38);
 
         brandTexts = new VBox(1);
-        Label brandName = new Label("eduva");
+        Label brandName = new Label("AdaptiveLearn");
         brandName.getStyleClass().add("brand-title");
-        Label roleSub = new Label(user.getRole().name() + " WORKSPACE");
+        brandName.setStyle("-fx-font-size: 16px;");
+        Label roleSub = new Label(user.getRole().name() + " PORTAL");
         roleSub.getStyleClass().add("brand-subtitle");
         brandTexts.getChildren().addAll(brandName, roleSub);
 
