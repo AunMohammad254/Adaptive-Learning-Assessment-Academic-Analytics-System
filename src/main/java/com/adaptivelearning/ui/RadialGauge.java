@@ -35,7 +35,7 @@ public class RadialGauge extends StackPane {
         Arc track = new Arc(size / 2, size / 2, radius, radius, 90, -360);
         track.setType(ArcType.OPEN);
         track.setFill(Color.TRANSPARENT);
-        track.setStroke(darkMode ? Color.web("#1E293B") : Color.web("#E6EEF8"));
+        track.setStroke(darkMode ? Color.web("#111622") : Color.web("#E6EEF8"));
         track.setStrokeWidth(14);
 
         Arc valueArc = new Arc(size / 2, size / 2, radius, radius, 90, 0);
@@ -50,7 +50,7 @@ public class RadialGauge extends StackPane {
 
         Label pctLabel = new Label("0%");
         pctLabel.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: "
-                + (darkMode ? "#F8FAFC" : "#0F172A") + ";");
+                + (darkMode ? "#FFFFFF" : "#0F172A") + ";");
 
         Label badge = new Label(subtitle);
         badge.getStyleClass().add(clamped >= 70 ? "badge-success" : (clamped >= 50 ? "badge-info" : "badge-danger"));

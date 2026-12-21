@@ -83,7 +83,7 @@ public class ActivityHeatmap extends VBox {
 
     private String colorForCount(int count, boolean darkMode) {
         if (darkMode) {
-            if (count <= 0) return "#1E293B";
+            if (count <= 0) return "#111622";
             if (count == 1) return "#0369A1";
             if (count == 2) return "#0EA5E9";
             return "#38BDF8";

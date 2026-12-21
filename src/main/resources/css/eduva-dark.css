@@ -1,20 +1,52 @@
-/* Style 4: Midnight Glass & Neon EdTech Dark Theme for JavaFX 21 */
+/* True AMOLED Black & Neon EdTech Dark Theme for JavaFX 21 + AtlantaFX */
 
 .root {
     -fx-font-family: "Segoe UI", "Inter", "Arial", sans-serif;
     -fx-font-size: 13px;
-    -fx-background-color: #0B1220;
-    -fx-text-fill: #F8FAFC;
+    -fx-background-color: #000000;
+    -fx-text-fill: #FFFFFF;
+    /* Override AtlantaFX PrimerDark looked-up variables for true #000000 OLED pixels */
+    -color-bg-default: #000000;
+    -color-bg-subtle: #07090E;
+    -color-bg-inset: #000000;
+    -color-bg-overlay: #0A0D14;
+    -color-border-default: #1E2636;
+    -color-border-subtle: #141923;
 }
 
 .label {
     -fx-text-fill: #E2E8F0;
 }
 
-/* Dark Glass Sidebar */
+/* True AMOLED Dialogs, Context Menus & Tooltips */
+.dialog-pane {
+    -fx-background-color: #000000;
+    -fx-border-color: #1E2636;
+    -fx-border-width: 1;
+}
+
+.dialog-pane:header .header-panel {
+    -fx-background-color: #07090E;
+    -fx-border-color: transparent transparent #1A202E transparent;
+}
+
+.dialog-pane .content,
+.dialog-pane .button-bar {
+    -fx-background-color: #000000;
+}
+
+.tooltip {
+    -fx-background-color: #0A0D14;
+    -fx-text-fill: #FFFFFF;
+    -fx-border-color: #222B3D;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+}
+
+/* True Black AMOLED Sidebar */
 .sidebar {
-    -fx-background-color: #0F172A;
-    -fx-border-color: transparent #1E293B transparent transparent;
+    -fx-background-color: #000000;
+    -fx-border-color: transparent #181E2B transparent transparent;
     -fx-border-width: 0 1 0 0;
     -fx-padding: 20 12 18 12;
 }
@@ -22,7 +54,7 @@
 .brand-title {
     -fx-font-size: 20px;
     -fx-font-weight: bold;
-    -fx-text-fill: #F8FAFC;
+    -fx-text-fill: #FFFFFF;
 }
 
 .brand-subtitle {
@@ -34,13 +66,13 @@
 .brand-icon {
     -fx-background-color: linear-gradient(to bottom right, #38BDF8, #818CF8);
     -fx-background-radius: 11;
-    -fx-text-fill: #0B1220;
+    -fx-text-fill: #000000;
     -fx-font-size: 16px;
     -fx-font-weight: bold;
     -fx-min-width: 38;
     -fx-min-height: 38;
     -fx-alignment: center;
-    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.38), 12, 0, 0, 2);
+    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.35), 12, 0, 0, 2);
 }
 
 .nav-section-label {
@@ -63,23 +95,23 @@
 }
 
 .nav-btn:hover {
-    -fx-background-color: #16223A;
-    -fx-text-fill: #F8FAFC;
+    -fx-background-color: #0E131F;
+    -fx-text-fill: #FFFFFF;
 }
 
 .nav-btn-active {
-    -fx-background-color: #172554;
+    -fx-background-color: #09172E;
     -fx-text-fill: #38BDF8;
     -fx-font-weight: bold;
     -fx-background-radius: 11;
     -fx-border-color: #38BDF8;
     -fx-border-radius: 11;
     -fx-border-width: 1;
-    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.25), 12, 0, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.28), 12, 0, 0, 0);
 }
 
 .nav-btn-active:hover {
-    -fx-background-color: #1E3A8A;
+    -fx-background-color: #0F2347;
     -fx-text-fill: #7DD3FC;
 }
 
@@ -90,17 +122,17 @@
 }
 
 .sidebar-info-card {
-    -fx-background-color: #111C33;
-    -fx-border-color: #1E293B;
+    -fx-background-color: #07090E;
+    -fx-border-color: #1A202E;
     -fx-border-radius: 12;
     -fx-background-radius: 12;
     -fx-padding: 12;
 }
 
-/* Top Bar */
+/* True Black Top Bar */
 .topbar {
-    -fx-background-color: #0F172A;
-    -fx-border-color: transparent transparent #1E293B transparent;
+    -fx-background-color: #000000;
+    -fx-border-color: transparent transparent #181E2B transparent;
     -fx-border-width: 0 0 1 0;
     -fx-padding: 14 26 14 26;
 }
@@ -108,7 +140,7 @@
 .page-title {
     -fx-font-size: 21px;
     -fx-font-weight: bold;
-    -fx-text-fill: #F8FAFC;
+    -fx-text-fill: #FFFFFF;
 }
 
 .page-subtitle {
@@ -117,8 +149,8 @@
 }
 
 .user-pill {
-    -fx-background-color: #111C33;
-    -fx-border-color: #1E293B;
+    -fx-background-color: #07090E;
+    -fx-border-color: #1E2636;
     -fx-border-radius: 22;
     -fx-background-radius: 22;
     -fx-padding: 6 14 6 8;
@@ -127,7 +159,7 @@
 .avatar-circle {
     -fx-background-color: linear-gradient(to bottom right, #38BDF8, #818CF8);
     -fx-background-radius: 15;
-    -fx-text-fill: #0B1220;
+    -fx-text-fill: #000000;
     -fx-font-size: 11px;
     -fx-font-weight: bold;
     -fx-min-width: 30;
@@ -135,46 +167,44 @@
     -fx-alignment: center;
 }
 
-/* Dark Glass Cards & Hero */
+/* AMOLED Obsidian Cards & Hero */
 .card {
-    -fx-background-color: #111C33;
+    -fx-background-color: #07090E;
     -fx-background-radius: 16;
-    -fx-border-color: #1E293B;
+    -fx-border-color: #1A202E;
     -fx-border-radius: 16;
     -fx-border-width: 1;
     -fx-padding: 18;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 16, 0, 0, 6);
 }
 
 .kpi-card {
-    -fx-background-color: #111C33;
+    -fx-background-color: #07090E;
     -fx-background-radius: 16;
-    -fx-border-color: #1E293B;
+    -fx-border-color: #1A202E;
     -fx-border-radius: 16;
     -fx-border-width: 1;
     -fx-padding: 18;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 16, 0, 0, 6);
     -fx-cursor: hand;
 }
 
 .kpi-card:hover {
     -fx-border-color: #38BDF8;
-    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.22), 18, 0, 0, 4);
+    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.25), 16, 0, 0, 2);
 }
 
 .hero-banner {
-    -fx-background-color: linear-gradient(to right, #172554 0%, #1E3A8A 55%, #0369A1 100%);
+    -fx-background-color: linear-gradient(to right, #060D1E 0%, #0D2047 58%, #035388 100%);
     -fx-background-radius: 18;
-    -fx-border-color: rgba(56, 189, 248, 0.35);
+    -fx-border-color: rgba(56, 189, 248, 0.38);
     -fx-border-radius: 18;
     -fx-padding: 22 26 22 26;
-    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.22), 20, 0, 0, 6);
+    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.18), 18, 0, 0, 4);
 }
 
 .hero-title {
     -fx-font-size: 23px;
     -fx-font-weight: bold;
-    -fx-text-fill: #F8FAFC;
+    -fx-text-fill: #FFFFFF;
 }
 
 .hero-subtitle {
@@ -185,7 +215,7 @@
 .section-title {
     -fx-font-size: 15.5px;
     -fx-font-weight: bold;
-    -fx-text-fill: #F8FAFC;
+    -fx-text-fill: #FFFFFF;
 }
 
 .kpi-label {
@@ -240,38 +270,37 @@
     -fx-font-size: 17px;
 }
 
-/* Login Screen */
+/* Login Screen (Pure AMOLED Black) */
 .login-root {
-    -fx-background-color: #0B1220;
+    -fx-background-color: #000000;
 }
 
 .login-hero {
-    -fx-background-color: linear-gradient(to bottom right, #172554 0%, #1E3A8A 50%, #0284C7 100%);
+    -fx-background-color: linear-gradient(to bottom right, #050B18 0%, #0D224D 52%, #026AA7 100%);
     -fx-background-radius: 20;
     -fx-border-color: rgba(56, 189, 248, 0.35);
     -fx-border-radius: 20;
     -fx-padding: 34;
-    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.22), 24, 0, 0, 8);
+    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.20), 22, 0, 0, 6);
 }
 
 .login-card {
-    -fx-background-color: #111C33;
+    -fx-background-color: #07090E;
     -fx-background-radius: 20;
-    -fx-border-color: #1E293B;
+    -fx-border-color: #1A202E;
     -fx-border-radius: 20;
     -fx-padding: 36;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 22, 0, 0, 6);
 }
 
 /* Buttons */
 .btn-primary {
     -fx-background-color: linear-gradient(to right, #38BDF8, #0284C7);
-    -fx-text-fill: #0B1220;
+    -fx-text-fill: #000000;
     -fx-font-weight: bold;
     -fx-background-radius: 9;
     -fx-padding: 9 18 9 18;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.30), 10, 0, 0, 2);
+    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.32), 10, 0, 0, 2);
 }
 
 .btn-primary:hover {
@@ -289,7 +318,7 @@
 
 .btn-success {
     -fx-background-color: linear-gradient(to right, #34D399, #10B981);
-    -fx-text-fill: #0B1220;
+    -fx-text-fill: #000000;
     -fx-font-weight: bold;
     -fx-background-radius: 9;
     -fx-padding: 9 18 9 18;
@@ -297,10 +326,10 @@
 }
 
 .btn-secondary {
-    -fx-background-color: #1E293B;
-    -fx-text-fill: #E2E8F0;
+    -fx-background-color: #0E131F;
+    -fx-text-fill: #F1F5F9;
     -fx-font-weight: 600;
-    -fx-border-color: #334155;
+    -fx-border-color: #242E42;
     -fx-border-radius: 9;
     -fx-background-radius: 9;
     -fx-padding: 8 16 8 16;
@@ -308,7 +337,7 @@
 }
 
 .btn-secondary:hover {
-    -fx-background-color: #334155;
+    -fx-background-color: #161F33;
     -fx-border-color: #38BDF8;
 }
 
@@ -316,7 +345,7 @@
     -fx-background-color: rgba(251, 113, 133, 0.14);
     -fx-text-fill: #FB7185;
     -fx-font-weight: 600;
-    -fx-border-color: rgba(251, 113, 133, 0.40);
+    -fx-border-color: rgba(251, 113, 133, 0.42);
     -fx-border-radius: 9;
     -fx-background-radius: 9;
     -fx-padding: 8 16 8 16;
@@ -327,53 +356,53 @@
     -fx-background-color: rgba(251, 113, 133, 0.25);
 }
 
-/* Inputs & Controls */
+/* Inputs & Controls (Pure Black Inset) */
 .text-field, .password-field, .text-area, .combo-box {
-    -fx-background-color: #0F172A;
-    -fx-text-fill: #F8FAFC;
+    -fx-background-color: #000000;
+    -fx-text-fill: #FFFFFF;
     -fx-prompt-text-fill: #64748B;
-    -fx-border-color: #334155;
+    -fx-border-color: #242E42;
     -fx-border-radius: 9;
     -fx-background-radius: 9;
     -fx-padding: 8 12 8 12;
 }
 
 .text-area .content {
-    -fx-background-color: #0F172A;
+    -fx-background-color: #000000;
 }
 
 .combo-box .list-cell {
-    -fx-text-fill: #F8FAFC;
-    -fx-background-color: #0F172A;
+    -fx-text-fill: #FFFFFF;
+    -fx-background-color: #000000;
 }
 
 .combo-box-popup .list-view {
-    -fx-background-color: #0F172A;
-    -fx-border-color: #334155;
+    -fx-background-color: #07090E;
+    -fx-border-color: #242E42;
 }
 
 .combo-box-popup .list-cell:hover {
-    -fx-background-color: #1E293B;
+    -fx-background-color: #121826;
 }
 
 .text-field:focused, .password-field:focused, .text-area:focused, .combo-box:focused {
     -fx-border-color: #38BDF8;
     -fx-border-width: 1.5;
-    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.25), 10, 0, 0, 0);
+    -fx-effect: dropshadow(gaussian, rgba(56, 189, 248, 0.28), 10, 0, 0, 0);
 }
 
 .check-box, .radio-button {
-    -fx-text-fill: #E2E8F0;
+    -fx-text-fill: #F1F5F9;
 }
 
 .text-field.input-error, .password-field.input-error, .text-area.input-error, .combo-box.input-error {
     -fx-border-color: #FB7185;
-    -fx-background-color: #2A121C;
+    -fx-background-color: #1A080E;
 }
 
 .surface-inset {
-    -fx-background-color: #0F172A;
-    -fx-border-color: #334155;
+    -fx-background-color: #000000;
+    -fx-border-color: #1E2636;
     -fx-border-radius: 9;
     -fx-background-radius: 9;
     -fx-padding: 10 12 10 12;
@@ -382,28 +411,28 @@
 .quiz-prompt {
     -fx-font-size: 17px;
     -fx-font-weight: bold;
-    -fx-text-fill: #F8FAFC;
+    -fx-text-fill: #FFFFFF;
 }
 
 .quiz-option {
     -fx-font-size: 14px;
-    -fx-text-fill: #F8FAFC;
+    -fx-text-fill: #FFFFFF;
     -fx-padding: 10 14 10 14;
-    -fx-background-color: #0F172A;
-    -fx-border-color: #334155;
+    -fx-background-color: #000000;
+    -fx-border-color: #222B3D;
     -fx-border-radius: 9;
     -fx-background-radius: 9;
 }
 
 .quiz-option:selected {
-    -fx-background-color: #172554;
+    -fx-background-color: #09172E;
     -fx-border-color: #38BDF8;
 }
 
 .nav-pill-idle {
-    -fx-background-color: #0F172A;
+    -fx-background-color: #000000;
     -fx-text-fill: #94A3B8;
-    -fx-border-color: #334155;
+    -fx-border-color: #242E42;
     -fx-border-radius: 9;
     -fx-background-radius: 9;
     -fx-alignment: CENTER;
@@ -415,7 +444,7 @@
 
 .nav-pill-current {
     -fx-background-color: #38BDF8;
-    -fx-text-fill: #0B1220;
+    -fx-text-fill: #000000;
     -fx-font-weight: bold;
     -fx-background-radius: 9;
     -fx-alignment: CENTER;
@@ -445,7 +474,7 @@
 
 .banner-success {
     -fx-background-color: rgba(52, 211, 153, 0.14);
-    -fx-border-color: rgba(52, 211, 153, 0.4);
+    -fx-border-color: rgba(52, 211, 153, 0.42);
     -fx-border-radius: 10;
     -fx-background-radius: 10;
     -fx-text-fill: #34D399;
@@ -455,7 +484,7 @@
 
 .banner-error {
     -fx-background-color: rgba(251, 113, 133, 0.14);
-    -fx-border-color: rgba(251, 113, 133, 0.4);
+    -fx-border-color: rgba(251, 113, 133, 0.42);
     -fx-border-radius: 10;
     -fx-background-radius: 10;
     -fx-text-fill: #FB7185;
@@ -465,7 +494,7 @@
 
 .banner-warning {
     -fx-background-color: rgba(251, 191, 36, 0.14);
-    -fx-border-color: rgba(251, 191, 36, 0.4);
+    -fx-border-color: rgba(251, 191, 36, 0.42);
     -fx-border-radius: 10;
     -fx-background-radius: 10;
     -fx-text-fill: #FBBF24;
@@ -511,7 +540,7 @@
 }
 
 .badge-neutral {
-    -fx-background-color: #1E293B;
+    -fx-background-color: #141923;
     -fx-text-fill: #CBD5E1;
     -fx-background-radius: 12;
     -fx-padding: 3 10 3 10;
@@ -519,10 +548,10 @@
     -fx-font-weight: bold;
 }
 
-/* Dark Tables — Crisp Visibility, No Modena White Bleed */
+/* AMOLED Tables — Pure Black Rows, Zero White Bleed */
 .table-view {
-    -fx-background-color: #0F172A;
-    -fx-border-color: #1E293B;
+    -fx-background-color: #000000;
+    -fx-border-color: #1A202E;
     -fx-border-radius: 12;
     -fx-background-radius: 12;
     -fx-padding: 0;
@@ -530,9 +559,9 @@
 }
 
 .table-view .column-header-background {
-    -fx-background-color: #16223A;
+    -fx-background-color: #0B0F19;
     -fx-background-radius: 11 11 0 0;
-    -fx-border-color: transparent transparent #293A5A transparent;
+    -fx-border-color: transparent transparent #1E2636 transparent;
     -fx-border-width: 0 0 1 0;
 }
 
@@ -558,15 +587,15 @@
 }
 
 .table-row-cell {
-    -fx-background-color: #0F172A;
-    -fx-text-fill: #F1F5F9;
+    -fx-background-color: #000000;
+    -fx-text-fill: #F8FAFC;
     -fx-cell-size: 44px;
-    -fx-border-color: transparent transparent #1E293B transparent;
+    -fx-border-color: transparent transparent #141923 transparent;
     -fx-border-width: 0 0 1 0;
 }
 
 .table-row-cell:odd {
-    -fx-background-color: #131F38;
+    -fx-background-color: #070A10;
 }
 
 .table-row-cell:empty {
@@ -579,7 +608,7 @@
 }
 
 .table-cell {
-    -fx-text-fill: #F1F5F9;
+    -fx-text-fill: #F8FAFC;
     -fx-border-color: transparent;
     -fx-alignment: CENTER_LEFT;
     -fx-padding: 0 12 0 12;
@@ -587,7 +616,7 @@
 }
 
 .table-row-cell:hover {
-    -fx-background-color: #1A2B4C;
+    -fx-background-color: #0F172A;
 }
 
 .table-row-cell:empty:hover {
@@ -595,30 +624,30 @@
 }
 
 .table-row-cell:selected {
-    -fx-background-color: #1E3A8A;
+    -fx-background-color: #0E244D;
 }
 
 .table-row-cell:selected .table-cell {
     -fx-text-fill: #FFFFFF;
 }
 
-/* Sleek Dark Scrollbars */
+/* Sleek AMOLED Scrollbars */
 .scroll-bar:vertical, .scroll-bar:horizontal {
     -fx-background-color: transparent;
 }
 
 .scroll-bar .track {
-    -fx-background-color: #0F172A;
+    -fx-background-color: #000000;
     -fx-background-radius: 6;
 }
 
 .scroll-bar .thumb {
-    -fx-background-color: #334155;
+    -fx-background-color: #242E42;
     -fx-background-radius: 6;
 }
 
 .scroll-bar .thumb:hover {
-    -fx-background-color: #475569;
+    -fx-background-color: #38BDF8;
 }
 
 .scroll-bar .increment-button, .scroll-bar .decrement-button {
@@ -631,7 +660,7 @@
     -fx-padding: 0;
 }
 
-/* Luminous Charts */
+/* Luminous Charts on Pure Black */
 .chart {
     -fx-padding: 6;
 }
@@ -641,7 +670,7 @@
 }
 
 .chart-vertical-grid-lines, .chart-horizontal-grid-lines {
-    -fx-stroke: #1E293B;
+    -fx-stroke: #181E2B;
 }
 
 .axis-label, .axis {
@@ -672,7 +701,7 @@
 }
 
 .progress-bar > .track {
-    -fx-background-color: #1E293B;
+    -fx-background-color: #141923;
     -fx-background-radius: 6;
 }
 
@@ -692,7 +721,7 @@
 }
 
 .timer-pill-safe {
-    -fx-background-color: rgba(56, 189, 248, 0.20);
+    -fx-background-color: rgba(56, 189, 248, 0.18);
     -fx-border-color: #38BDF8;
     -fx-border-radius: 11;
     -fx-text-fill: #38BDF8;
@@ -708,7 +737,7 @@
 }
 
 .tab-pane .tab {
-    -fx-background-color: #16223A;
+    -fx-background-color: #0B0F19;
     -fx-background-radius: 10 10 0 0;
     -fx-padding: 8 16 8 16;
 }
@@ -718,7 +747,7 @@
 }
 
 .tab-pane .tab:selected {
-    -fx-background-color: #172554;
+    -fx-background-color: #09172E;
     -fx-border-color: #38BDF8;
     -fx-border-width: 1 1 0 1;
     -fx-border-radius: 10 10 0 0;
@@ -738,13 +767,13 @@
     -fx-background-color: transparent;
 }
 
-/* Ikonli Feather Vector Icon Colors (Dark Glass Mode) */
+/* Ikonli Feather Vector Icon Colors (True AMOLED Mode) */
 .nav-btn .ikonli-font-icon { -fx-icon-color: #94A3B8; }
-.nav-btn:hover .ikonli-font-icon { -fx-icon-color: #F8FAFC; }
+.nav-btn:hover .ikonli-font-icon { -fx-icon-color: #FFFFFF; }
 .nav-btn-active .ikonli-font-icon { -fx-icon-color: #38BDF8; }
-.btn-primary .ikonli-font-icon, .btn-success .ikonli-font-icon { -fx-icon-color: #0B1220; }
+.btn-primary .ikonli-font-icon, .btn-success .ikonli-font-icon { -fx-icon-color: #000000; }
 .btn-accent .ikonli-font-icon { -fx-icon-color: #FFFFFF; }
-.btn-secondary .ikonli-font-icon { -fx-icon-color: #E2E8F0; }
+.btn-secondary .ikonli-font-icon { -fx-icon-color: #F1F5F9; }
 .btn-danger .ikonli-font-icon { -fx-icon-color: #FB7185; }
 .kpi-icon-blue .ikonli-font-icon { -fx-icon-color: #38BDF8; }
 .kpi-icon-green .ikonli-font-icon { -fx-icon-color: #34D399; }
