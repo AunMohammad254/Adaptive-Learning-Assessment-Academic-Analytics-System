@@ -168,7 +168,11 @@ public class ReportsView extends TabPane {
 
         root.getChildren().addAll(toolbar, exportBanner, kpis, visualRow, tablesRow);
         if (!quizzes.isEmpty()) {
-            quizCombo.setValue(quizzes.get(0));
+            Quiz best = quizzes.stream()
+                    .filter(q -> ctx.getAnalyticsService().getQuizAnalytics(ctx.getCurrentUser(), q.getId()).getGradedAttemptCount() > 0)
+                    .findFirst()
+                    .orElse(quizzes.get(0));
+            quizCombo.setValue(best);
             refreshAnalytics();
         }
 

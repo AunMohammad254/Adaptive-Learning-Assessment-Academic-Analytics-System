@@ -51,22 +51,22 @@
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/mockups/01-login.svg" alt="Login Screen" width="100%" /><br/>
-      <sub><strong>Split-Screen Login</strong> · Salted PBKDF2 auth &amp; one-click demo fill</sub>
+      <img src="docs/screenshots/01-login-dark.png" alt="AdaptiveLearn Login Screen (Dark Glass)" width="100%" /><br/>
+      <sub><strong>Split-Screen Login (Midnight Glass)</strong> · AdaptiveLearn logo, PBKDF2 auth &amp; one-click demo fill</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/mockups/02-dashboards.svg" alt="Role Dashboards" width="100%" /><br/>
-      <sub><strong>Role Dashboards</strong> · Gauges, heatmaps, topic mastery &amp; weak-topic practice</sub>
+      <img src="docs/screenshots/02-student-dashboard-dark.png" alt="Student Progress Dashboard (Dark Glass)" width="100%" /><br/>
+      <sub><strong>Student Dashboard</strong> · Radial Mastery Gauge, 28-Day Heatmap, Past Attempts &amp; Weak Topics</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/mockups/06-take-quiz.svg" alt="Timed Take Quiz" width="100%" /><br/>
-      <sub><strong>Timed Quiz Mode</strong> · Live countdown, auto-save, keyboard arrows &amp; auto-submit</sub>
+      <img src="docs/screenshots/04-take-quiz-dark.png" alt="Timed Take Quiz Screen" width="100%" /><br/>
+      <sub><strong>Timed Quiz Mode</strong> · Live countdown, auto-save, keyboard arrows &amp; centered navigator pills</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/mockups/08-reports-analytics.svg" alt="Analytics and CSV Export" width="100%" /><br/>
-      <sub><strong>Class Analytics &amp; CSV</strong> · Pass rates, Top 3 hardest questions &amp; RFC 4180 export</sub>
+      <img src="docs/screenshots/03-teacher-analytics-light.png" alt="Teacher Analytics and CSV Export (Eduva Light)" width="100%" /><br/>
+      <sub><strong>Class Analytics &amp; CSV (Eduva Light)</strong> · Score BarChart, Class Pass Ring, Top 3 Hardest &amp; CSV</sub>
     </td>
   </tr>
 </table>
