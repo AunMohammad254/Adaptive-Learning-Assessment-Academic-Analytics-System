@@ -1,90 +1,43 @@
 # Adaptive Learning, Assessment & Academic Analytics System
 
-A desktop learning app for one institute, written in Java. Teachers keep a question bank, run timed quizzes and mark written answers with a rubric. The app marks MCQ and True/False answers by itself. Students see their progress and the topics they need to practise.
+A complete desktop learning, assessment, and analytics application written in **Java 21**, **JavaFX 21**, and **SQLite (JDBC)**, styled with an Eduva-inspired modern LMS interface.
 
-This is a five-week university OOP team project.
+## Implemented Features (SRS FR-01 to FR-20 & BR-01 to BR-10)
 
-**Status: Week 2, Analysis and Design.** The app only opens a placeholder window for now.
+- **Authentication & Role-Based Menus (`FR-01`, `NFR-05`):** Salted PBKDF2-HMAC-SHA256 password hashing, service-layer role enforcement (`RoleGuard`), and role-specific sidebar menus for **Admin**, **Teacher**, and **Student**.
+- **User Accounts (`FR-02`):** Admin can create, edit, activate, and deactivate accounts. Deactivated accounts cannot log in.
+- **Courses & Enrollments (`FR-03`, `FR-04`, `BR-10`):** Teachers create, edit, and archive their own courses (archived courses are hidden from students). Admins enroll and remove students with duplicate-enrollment protection.
+- **Question Bank (`FR-05`, `FR-06`, `FR-07`, `BR-01..03`, `BR-09`):** Supports **MCQ** (2–6 options, 1 correct), **True/False**, and **Short Answer** (with weighted **Rubric** criteria). Search by text, filter by course/type/topic/difficulty, sort by any column, inline validation, and copy-on-edit / delete protection for questions used in published quizzes.
+- **Quiz Builder (`FR-08`, `FR-09`, `BR-04`, `BR-05`):** Auto-calculated total marks, 1–180 minute time limits, open/close date validation, confirmation-gated publishing, and post-publish locking.
+- **Timed Quiz Attempts & Auto-Grading (`FR-10`, `FR-11`, `FR-12`, `BR-06`, `BR-07`):** Live countdown timer with automatic submission at `00:00`, question progress indicator, single-attempt & enrollment/window enforcement, polymorphic auto-grading (`Gradable`) for MCQ & True/False, and `Waiting for teacher` status for Short Answers.
+- **Rubric Marking (`FR-13`, `FR-14`, `BR-08`):** Teacher marking queue with per-criterion rubric scoring, strict `0 ≤ marks ≤ max` bounds validation, feedback, and automatic result release once all answers in an attempt are graded.
+- **Adaptive Student Progress (`FR-15`):** Past attempts (hiding score until fully graded), average score per topic, and automatic **Weak Topics (< 50%)** list with up to 3 interactive practice questions each.
+- **Teacher Analytics & CSV Export (`FR-16`, `FR-17`, `FR-20`):** Per-quiz Average Score, Pass Rate (`≥ 50%`), Highest/Lowest scores, Top 3 Most-Missed Questions, RFC 4180 CSV export (`Exportable`), and system Activity Log.
+- **Safety & Reliability (`FR-18`, `FR-19`, `NFR-02`, `NFR-03`, `NFR-04`, `NFR-06`, `NFR-07`):** Confirmation dialogs before destructive/final actions, auto-created SQLite database (`adaptive-learning.db`), strict 3-layer separation, and fictional demo data seeded automatically on first run.
 
-## Team
+## Demo Accounts (Auto-Seeded on First Run)
 
-| | Member | Area | Week 2 task |
-|---|---|---|---|
-| M1 | Aun Abbas (team lead) | SRS, architecture, integration, app startup, courses, enrollments | [Lead and architecture](docs/tasks/week2/M1-Aun-lead-architecture.md) |
-| M2 | Muhammad Abdul Kareem | Domain classes, question types, grading | [Class and sequence diagrams](docs/tasks/week2/M2-Kareem-class-diagram.md) |
-| M3 | Ubaid Ur Rehman | Screens: JavaFX, FXML, CSS | [Wireframes and navigation flow](docs/tasks/week2/M3-Ubaid-wireframes.md) |
-| M4 | Zain | Database and repository code | [ERD and data design](docs/tasks/week2/M4-Zain-erd.md) |
-| M5 | Syed Muhammad Talha Ahmed | Exceptions, validation, login and role checks, tests | [Test plan and NFR review](docs/tasks/week2/M5-Talha-test-plan.md) |
+| Role | Username | Password |
+|---|---|---|
+| Admin | `admin` | `admin123` |
+| Teacher | `teacher1` | `teacher123` |
+| Student | `student1` | `student123` |
 
-## Tools
+## Build, Test & Run Locally
 
-Java 21, JavaFX 21, Maven, SQLite (through JDBC), JUnit 5, and draw.io for diagrams.
+```powershell
+# Run full compilation, unit/integration tests, NFR audits, and JAR packaging
+mvn clean verify
 
-## Set up and run
-
-You need Git, **JDK 21** and **Maven 3.9 or newer**. Maven downloads JavaFX and the other libraries the first time, so you need internet once.
-
-1. Check your tools. Both commands should show Java 21:
-
-   ```powershell
-   java -version
-   ```
-
-   ```powershell
-   mvn -version
-   ```
-
-2. Clone the repo and go into its folder (see [CONTRIBUTING](docs/CONTRIBUTING.md)).
-3. Build:
-
-   ```powershell
-   mvn clean verify
-   ```
-
-4. Run:
-
-   ```powershell
-   mvn javafx:run
-   ```
-
-A window called "Adaptive Learning System" should open. To run it from an IDE, open the folder as a Maven project and run `Launcher`, not `App`.
-
-There is no database to set up yet.
-
-**If something goes wrong**
-
-- `java` or `mvn` is not found: close the terminal (or the IDE) and open it again after installing.
-- "An Application Control policy has blocked this file" (`glass.dll`): Windows Smart App Control blocked a JavaFX file. On Aun's laptop this happened on the first run only, and running the same command again worked. If it keeps happening, tell the team. Do not turn off Windows security for this.
-- "Unsupported JavaFX configuration" when you run `Launcher`: this is only a warning. The app still works.
-
-## Project layout
-
-```text
-pom.xml                      libraries and build settings
-src/main/java/com/adaptivelearning/
-  App, Launcher              start the app
-  model, model.question      domain classes
-  service                    business rules and role checks
-  repository                 database code
-  ui.controller              screen controllers
-  exception, util            our errors and shared helpers
-docs/                        project documents
+# Launch the JavaFX desktop app
+mvn javafx:run
 ```
 
-## Documents
+## UI/UX Mockups & Design Docs
 
-- [SRS (PDF)](docs/week2/SRS_Adaptive_Learning_System.pdf) and [Word version](docs/week2/SRS_Adaptive_Learning_System.docx), draft v0.1
-- [Use-case diagram](docs/week2/Use_Case_Diagram.png)
+- [UI/UX Mockups & Eduva Design System](docs/mockups/UI_MOCKUPS.md)
+- [SRS (PDF)](docs/week2/SRS_Adaptive_Learning_System.pdf)
 - [Architecture](docs/week2/architecture.md)
-- [Activity diagram: mark with rubric](docs/week2/activity-mark-with-rubric.png)
-- [How we work with Git](docs/CONTRIBUTING.md)
-- [AI usage log](docs/ai-usage.md)
-- [Contribution matrix](docs/contribution-matrix.md)
-
-## Known limits
-
-- The features in the SRS are not built yet.
-- One person uses the app at a time on one computer.
 
 ## License
 
