@@ -1,0 +1,32 @@
+# Build output
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Local database, created on first run
+*.db
+*.db-journal
+*.sqlite
+
+# Logs, system files, draw.io backups
+*.log
+.DS_Store
+Thumbs.db
+*.drawio.bkp
+.$*
+
+# Office lock files
+~$*
+
+# Private: the proposal has student roll numbers. This repo is public.
+*Proposal*.docx
+*Proposal*.pdf
+
+# Passwords and keys
+.env
