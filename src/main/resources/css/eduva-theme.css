@@ -483,40 +483,78 @@
     -fx-font-weight: bold;
 }
 
-/* Tables */
+/* Tables — Crisp Visibility & Clean Rows */
 .table-view {
     -fx-background-color: #FFFFFF;
     -fx-border-color: #E6EEF8;
     -fx-border-radius: 12;
     -fx-background-radius: 12;
-    -fx-padding: 2;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: transparent;
 }
 
 .table-view .column-header-background {
     -fx-background-color: #F4F7FC;
     -fx-background-radius: 11 11 0 0;
+    -fx-border-color: transparent transparent #E2ECF7 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-view .column-header,
+.table-view .filler,
+.table-view .show-hide-columns-button {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-size: 40px;
 }
 
 .table-view .column-header .label {
-    -fx-text-fill: #475569;
-    -fx-font-size: 11.5px;
+    -fx-text-fill: #334155;
+    -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-alignment: CENTER_LEFT;
-    -fx-padding: 9 8 9 8;
+    -fx-padding: 8 12 8 12;
 }
 
 .table-row-cell {
-    -fx-cell-size: 40px;
+    -fx-background-color: #FFFFFF;
+    -fx-cell-size: 44px;
     -fx-border-color: transparent transparent #F1F5F9 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #FAFCFF;
+}
+
+.table-row-cell:empty {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.table-cell {
+    -fx-text-fill: #0F172A;
+    -fx-border-color: transparent;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 12 0 12;
+    -fx-font-size: 13px;
 }
 
 .table-row-cell:hover {
-    -fx-background-color: #F8FBFF;
+    -fx-background-color: #F0F6FE;
+}
+
+.table-row-cell:empty:hover {
+    -fx-background-color: transparent;
 }
 
 .table-row-cell:selected {
-    -fx-background-color: #EBF4FF;
+    -fx-background-color: #E0EEFF;
+}
+
+.table-row-cell:selected .table-cell {
     -fx-text-fill: #0F172A;
+    -fx-font-weight: 600;
 }
 
 /* Charts (Eduva Palette) */
