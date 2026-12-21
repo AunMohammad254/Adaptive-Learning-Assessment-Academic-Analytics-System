@@ -145,7 +145,7 @@ public class QuestionBankView extends HBox {
         TableColumn<Question, Number> marksCol = new TableColumn<>("Marks");
         marksCol.setCellValueFactory(c -> new SimpleDoubleProperty(c.getValue().getMarks()));
 
-        table.getColumns().addAll(textCol, typeCol, topicCol, diffCol, marksCol);
+        table.getColumns().setAll(List.of(textCol, typeCol, topicCol, diffCol, marksCol));
         table.getSelectionModel().selectedItemProperty().addListener((obs, o, sel) -> {
             if (sel != null) {
                 populateForm(sel);
@@ -420,6 +420,9 @@ public class QuestionBankView extends HBox {
             refreshTopics();
             refreshTable();
         } catch (ValidationException ex) {
+            if (ex.getFieldErrors().containsKey("text")) textArea.getStyleClass().add("input-error");
+            if (ex.getFieldErrors().containsKey("topic")) topicField.getStyleClass().add("input-error");
+            if (ex.getFieldErrors().containsKey("marks")) marksField.getStyleClass().add("input-error");
             StringBuilder sb = new StringBuilder();
             for (Map.Entry<String, String> entry : ex.getFieldErrors().entrySet()) {
                 if (!sb.isEmpty()) sb.append("\n");
@@ -482,6 +485,9 @@ public class QuestionBankView extends HBox {
     }
 
     private void hideFormError() {
+        textArea.getStyleClass().remove("input-error");
+        topicField.getStyleClass().remove("input-error");
+        marksField.getStyleClass().remove("input-error");
         formError.setVisible(false);
         formError.setManaged(false);
     }

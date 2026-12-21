@@ -18,6 +18,7 @@ import javafx.scene.chart.*;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -127,7 +128,7 @@ public class DashboardView extends ScrollPane {
         actCol.setCellFactory(StatusBadgeCell.forStatus());
         TableColumn<ActivityLog, String> detCol = new TableColumn<>("Details");
         detCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDetails()));
-        table.getColumns().addAll(timeCol, userCol, actCol, detCol);
+        table.getColumns().setAll(List.of(timeCol, userCol, actCol, detCol));
         table.setItems(FXCollections.observableArrayList(logs));
         logCard.getChildren().addAll(title, table);
 
@@ -198,11 +199,11 @@ public class DashboardView extends ScrollPane {
         TableColumn<Quiz, String> titleCol = new TableColumn<>("Quiz Title");
         titleCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTitle()));
         TableColumn<Quiz, String> statusCol = new TableColumn<>("Status");
-        statusCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getStatus().name()));
+        statusCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEffectiveStatus(LocalDateTime.now()).name()));
         statusCol.setCellFactory(StatusBadgeCell.forStatus());
         TableColumn<Quiz, String> marksCol = new TableColumn<>("Marks");
         marksCol.setCellValueFactory(c -> new SimpleStringProperty(String.format("%.1f", c.getValue().getTotalMarks())));
-        table.getColumns().addAll(courseCol, titleCol, statusCol, marksCol);
+        table.getColumns().setAll(List.of(courseCol, titleCol, statusCol, marksCol));
         table.setItems(FXCollections.observableArrayList(quizzes));
         quizCard.getChildren().addAll(title, table);
 
@@ -315,7 +316,7 @@ public class DashboardView extends ScrollPane {
             return new SimpleStringProperty(String.format("%.1f / %.1f (%.1f%%)",
                     a.getTotalScore(), a.getMaxScore(), a.getPercentage()));
         });
-        attTable.getColumns().addAll(qCol, stCol, scCol);
+        attTable.getColumns().setAll(List.of(qCol, stCol, scCol));
         attTable.setItems(FXCollections.observableArrayList(progress.getPastAttempts()));
 
         Button viewResBtn = new Button("View Selected Result & Feedback");

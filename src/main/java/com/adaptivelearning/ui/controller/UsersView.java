@@ -78,7 +78,7 @@ public class UsersView extends HBox {
         TableColumn<User, String> activeCol = new TableColumn<>("Status");
         activeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().isActive() ? "Active" : "Deactivated"));
         activeCol.setCellFactory(StatusBadgeCell.forStatus());
-        table.getColumns().addAll(userCol, nameCol, roleCol, activeCol);
+        table.getColumns().setAll(List.of(userCol, nameCol, roleCol, activeCol));
 
         table.getSelectionModel().selectedItemProperty().addListener((obs, o, sel) -> {
             if (sel != null) {
@@ -172,6 +172,10 @@ public class UsersView extends HBox {
             clearForm();
             refreshTable();
         } catch (ValidationException ex) {
+            if (ex.getFieldErrors().containsKey("username")) usernameField.getStyleClass().add("input-error");
+            if (ex.getFieldErrors().containsKey("fullName")) fullNameField.getStyleClass().add("input-error");
+            if (ex.getFieldErrors().containsKey("password")) passwordField.getStyleClass().add("input-error");
+            if (ex.getFieldErrors().containsKey("role")) roleCombo.getStyleClass().add("input-error");
             showFormError(String.join("\n", ex.getFieldErrors().values()));
         } catch (AppException ex) {
             showFormError(ex.getMessage());
@@ -215,6 +219,10 @@ public class UsersView extends HBox {
     }
 
     private void hideFormError() {
+        usernameField.getStyleClass().remove("input-error");
+        fullNameField.getStyleClass().remove("input-error");
+        passwordField.getStyleClass().remove("input-error");
+        roleCombo.getStyleClass().remove("input-error");
         formError.setVisible(false);
         formError.setManaged(false);
     }

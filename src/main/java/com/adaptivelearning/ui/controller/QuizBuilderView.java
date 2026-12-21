@@ -96,11 +96,11 @@ public class QuizBuilderView extends HBox {
         TableColumn<Quiz, String> tCol = new TableColumn<>("Title");
         tCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getTitle()));
         TableColumn<Quiz, String> sCol = new TableColumn<>("Status");
-        sCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getStatus().name()));
+        sCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEffectiveStatus(LocalDateTime.now()).name()));
         sCol.setCellFactory(StatusBadgeCell.forStatus());
         TableColumn<Quiz, String> mCol = new TableColumn<>("Marks");
         mCol.setCellValueFactory(c -> new SimpleStringProperty(String.format("%.1f", c.getValue().getTotalMarks())));
-        quizTable.getColumns().addAll(cCol, tCol, sCol, mCol);
+        quizTable.getColumns().setAll(List.of(cCol, tCol, sCol, mCol));
 
         quizTable.getSelectionModel().selectedItemProperty().addListener((obs, o, sel) -> {
             if (sel != null) {
@@ -318,6 +318,7 @@ public class QuizBuilderView extends HBox {
             showBanner("Draft quiz '" + saved.getTitle() + "' saved.", true);
             refreshQuizzes();
         } catch (ValidationException ex) {
+            highlightValidationFields(ex);
             showFormError(String.join("\n", ex.getFieldErrors().values()));
         } catch (AppException ex) {
             showFormError(ex.getMessage());
@@ -341,6 +342,7 @@ public class QuizBuilderView extends HBox {
             loadQuizIntoForm(published);
             refreshQuizzes();
         } catch (ValidationException ex) {
+            highlightValidationFields(ex);
             showFormError(String.join("\n", ex.getFieldErrors().values()));
         } catch (AppException ex) {
             showFormError(ex.getMessage());
@@ -379,7 +381,18 @@ public class QuizBuilderView extends HBox {
         UiAnimations.shake(formError);
     }
 
+    private void highlightValidationFields(ValidationException ex) {
+        if (ex.getFieldErrors().containsKey("title")) titleField.getStyleClass().add("input-error");
+        if (ex.getFieldErrors().containsKey("timeLimit")) timeLimitField.getStyleClass().add("input-error");
+        if (ex.getFieldErrors().containsKey("openAt") || ex.getFieldErrors().containsKey("dates")) openField.getStyleClass().add("input-error");
+        if (ex.getFieldErrors().containsKey("closeAt") || ex.getFieldErrors().containsKey("dates")) closeField.getStyleClass().add("input-error");
+    }
+
     private void hideFormError() {
+        titleField.getStyleClass().remove("input-error");
+        timeLimitField.getStyleClass().remove("input-error");
+        openField.getStyleClass().remove("input-error");
+        closeField.getStyleClass().remove("input-error");
         formError.setVisible(false);
         formError.setManaged(false);
     }

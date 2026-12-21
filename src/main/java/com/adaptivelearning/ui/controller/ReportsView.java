@@ -135,7 +135,7 @@ public class ReportsView extends TabPane {
         hwCol.setCellValueFactory(c -> new SimpleStringProperty(
                 String.format("%d / %d (%.0f%%)", c.getValue().getWrongCount(),
                         c.getValue().getTotalAnswers(), c.getValue().getWrongRatePercentage())));
-        hardestTable.getColumns().addAll(hqCol, htCol, hwCol);
+        hardestTable.getColumns().setAll(List.of(hqCol, htCol, hwCol));
         hardestCard.getChildren().addAll(hTitle, hardestTable);
 
         VBox resultsCard = new VBox(10);
@@ -157,7 +157,7 @@ public class ReportsView extends TabPane {
         TableColumn<Attempt, String> resCol = new TableColumn<>("Result");
         resCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().isPassed() ? "PASS" : "FAIL"));
         resCol.setCellFactory(StatusBadgeCell.forStatus());
-        resultsTable.getColumns().addAll(stCol, scCol, pctCol, resCol);
+        resultsTable.getColumns().setAll(List.of(stCol, scCol, pctCol, resCol));
         resultsCard.getChildren().addAll(rTitle, resultsTable);
 
         tablesRow.getChildren().addAll(hardestCard, resultsCard);
@@ -199,7 +199,7 @@ public class ReportsView extends TabPane {
         actCol.setCellFactory(StatusBadgeCell.forStatus());
         TableColumn<ActivityLog, String> detCol = new TableColumn<>("Details");
         detCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDetails()));
-        table.getColumns().addAll(timeCol, userCol, actCol, detCol);
+        table.getColumns().setAll(List.of(timeCol, userCol, actCol, detCol));
 
         Button refreshBtn = new Button("Refresh");
         refreshBtn.getStyleClass().add("btn-secondary");

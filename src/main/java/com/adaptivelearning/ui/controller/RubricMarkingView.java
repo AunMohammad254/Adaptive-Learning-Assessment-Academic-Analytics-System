@@ -67,7 +67,7 @@ public class RubricMarkingView extends HBox {
         qzCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCourseCode() + " · " + c.getValue().getQuizTitle()));
         TableColumn<PendingMarkingItem, String> maxCol = new TableColumn<>("Max");
         maxCol.setCellValueFactory(c -> new SimpleStringProperty(String.format("%.1f", c.getValue().getQuestion().getMarks())));
-        queueTable.getColumns().addAll(stCol, qzCol, maxCol);
+        queueTable.getColumns().setAll(List.of(stCol, qzCol, maxCol));
 
         queueTable.getSelectionModel().selectedItemProperty().addListener((obs, o, sel) -> loadItem(sel));
 
@@ -184,14 +184,37 @@ public class RubricMarkingView extends HBox {
         if (selectedItem == null) return;
         formError.setVisible(false);
         formError.setManaged(false);
+        criterionFields.forEach(tf -> tf.getStyleClass().remove("input-error"));
+
+        List<RubricCriterion> criteria = selectedItem.getQuestion().getRubric().getCriteria();
+        for (int i = 0; i < Math.min(criteria.size(), criterionFields.size()); i++) {
+            RubricCriterion c = criteria.get(i);
+            TextField tf = criterionFields.get(i);
+            double val;
+            try {
+                val = Double.parseDouble(tf.getText().trim());
+            } catch (NumberFormatException ex) {
+                tf.getStyleClass().add("input-error");
+                showFormError("Criterion " + (i + 1) + " must be a valid number.");
+                return;
+            }
+            if (val < 0.0 || val > c.getMaxMarks() + 0.0001) {
+                tf.getStyleClass().add("input-error");
+                showFormError(String.format("BR-08: Criterion %d ('%s') must be between 0 and %.2f.",
+                        i + 1, c.getDescription(), c.getMaxMarks()));
+                return;
+            }
+        }
 
         double awarded;
         try {
             awarded = Double.parseDouble(totalMarksField.getText().trim());
         } catch (NumberFormatException ex) {
+            totalMarksField.getStyleClass().add("input-error");
             showFormError("Total marks must be a valid number.");
             return;
         }
+        totalMarksField.getStyleClass().remove("input-error");
 
         try {
             ctx.getRubricMarkingService().markShortAnswer(

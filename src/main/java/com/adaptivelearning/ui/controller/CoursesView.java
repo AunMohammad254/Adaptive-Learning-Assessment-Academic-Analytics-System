@@ -100,7 +100,7 @@ public class CoursesView extends HBox {
         TableColumn<Course, String> statusCol = new TableColumn<>("Status");
         statusCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().isArchived() ? "Archived" : "Active"));
         statusCol.setCellFactory(StatusBadgeCell.forStatus());
-        courseTable.getColumns().addAll(codeCol, titleCol, teacherCol, statusCol);
+        courseTable.getColumns().setAll(List.of(codeCol, titleCol, teacherCol, statusCol));
 
         courseTable.getSelectionModel().selectedItemProperty().addListener((obs, o, sel) -> {
             if (sel == null) return;
@@ -183,7 +183,7 @@ public class CoursesView extends HBox {
         stCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getStudentName()));
         TableColumn<Enrollment, String> dtCol = new TableColumn<>("Enrolled");
         dtCol.setCellValueFactory(c -> new SimpleStringProperty(ValidationUtil.formatDateTime(c.getValue().getEnrolledAt())));
-        enrollmentTable.getColumns().addAll(stCol, dtCol);
+        enrollmentTable.getColumns().setAll(List.of(stCol, dtCol));
 
         Button removeBtn = new Button("Remove Selected Student");
         removeBtn.getStyleClass().add("btn-danger");
@@ -209,11 +209,15 @@ public class CoursesView extends HBox {
         codeField.clear();
         titleField.clear();
         descArea.clear();
+        codeField.getStyleClass().remove("input-error");
+        titleField.getStyleClass().remove("input-error");
         formError.setVisible(false);
         formError.setManaged(false);
     }
 
     private void saveCourse() {
+        codeField.getStyleClass().remove("input-error");
+        titleField.getStyleClass().remove("input-error");
         formError.setVisible(false);
         formError.setManaged(false);
         try {
@@ -229,9 +233,12 @@ public class CoursesView extends HBox {
             clearCourseForm();
             refreshCourses();
         } catch (ValidationException ex) {
+            if (ex.getFieldErrors().containsKey("code")) codeField.getStyleClass().add("input-error");
+            if (ex.getFieldErrors().containsKey("title")) titleField.getStyleClass().add("input-error");
             formError.setText(String.join("\n", ex.getFieldErrors().values()));
             formError.setVisible(true);
             formError.setManaged(true);
+            UiAnimations.shake(formError);
         } catch (AppException ex) {
             formError.setText(ex.getMessage());
             formError.setVisible(true);

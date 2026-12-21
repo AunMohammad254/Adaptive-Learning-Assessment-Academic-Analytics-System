@@ -64,7 +64,7 @@ public class StudentQuizzesView extends VBox {
         TableColumn<Quiz, String> statusCol = new TableColumn<>("Availability");
         statusCol.setCellValueFactory(c -> new SimpleStringProperty(describeStatus(c.getValue())));
         statusCol.setCellFactory(StatusBadgeCell.forStatus());
-        table.getColumns().addAll(courseCol, titleCol, timeCol, windowCol, statusCol);
+        table.getColumns().setAll(List.of(courseCol, titleCol, timeCol, windowCol, statusCol));
 
         getChildren().addAll(header, statusBanner, table);
         refresh();
