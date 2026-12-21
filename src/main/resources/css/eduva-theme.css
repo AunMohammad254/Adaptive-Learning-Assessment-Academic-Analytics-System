@@ -384,8 +384,12 @@
     -fx-background-color: #F8FAFC;
     -fx-text-fill: #475569;
     -fx-border-color: #CBD5E1;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-alignment: CENTER;
+    -fx-padding: 0;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: 600;
     -fx-cursor: hand;
 }
 
@@ -393,7 +397,10 @@
     -fx-background-color: #294978;
     -fx-text-fill: #FFFFFF;
     -fx-font-weight: bold;
-    -fx-background-radius: 8;
+    -fx-background-radius: 9;
+    -fx-alignment: CENTER;
+    -fx-padding: 0;
+    -fx-font-size: 13.5px;
     -fx-cursor: hand;
 }
 
@@ -402,8 +409,11 @@
     -fx-text-fill: #15803D;
     -fx-font-weight: bold;
     -fx-border-color: #16A34A;
-    -fx-border-radius: 8;
-    -fx-background-radius: 8;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-alignment: CENTER;
+    -fx-padding: 0;
+    -fx-font-size: 13.5px;
     -fx-cursor: hand;
 }
 

@@ -274,7 +274,9 @@ public class TakeQuizView extends BorderPane {
         for (int i = 0; i < questions.size(); i++) {
             final int idx = i;
             Button pill = new Button(String.valueOf(i + 1));
-            pill.setPrefSize(38, 38);
+            pill.setMinSize(40, 40);
+            pill.setPrefSize(40, 40);
+            pill.setAlignment(Pos.CENTER);
             String val = answers.get(questions.get(i).getId());
             boolean answered = val != null && !val.isBlank();
             if (i == currentIndex) {
