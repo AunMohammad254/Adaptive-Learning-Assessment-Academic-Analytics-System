@@ -8,7 +8,7 @@
   </a>
   &nbsp;
   <a href="https://github.com/AunMohammad254/Adaptive-Learning-Assessment-Academic-Analytics-System/releases/latest">
-    <img src="https://img.shields.io/badge/⬇️_Download_Desktop_App-v1.0.0_JAR-16A34A?style=for-the-badge&logo=openjdk&logoColor=white" alt="Download Desktop App v1.0.0" />
+    <img src="https://img.shields.io/badge/⬇️_Download_Desktop_App-Windows_EXE_%2F_JAR-16A34A?style=for-the-badge&logo=windows&logoColor=white" alt="Download Desktop App v1.0.0" />
   </a>
 </p>
 
@@ -131,12 +131,17 @@ flowchart LR
 ### Option 1: Run the Real JavaFX App in Your Browser (Zero Local Install)
 Click [**Open in GitHub Codespaces**](https://codespaces.new/AunMohammad254/Adaptive-Learning-Assessment-Academic-Analytics-System?quickstart=1). The included [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) provisions **JDK 21 + Maven + a live noVNC desktop**, compiles the project, and launches the **real JavaFX 21 application** on forwarded port `6080` directly in your browser.
 
-### Option 2: Download Pre-Built Desktop JAR (No Maven Needed)
-Download **`AdaptiveLearn-v1.0.0-win.jar`** from the [**Latest GitHub Release**](https://github.com/AunMohammad254/Adaptive-Learning-Assessment-Academic-Analytics-System/releases/latest) (requires **JDK 21**) and run:
+### Option 2: Download Pre-Built Windows Desktop App (GitHub Releases)
+Download from the [**Latest GitHub Release (`v1.0.0`)**](https://github.com/AunMohammad254/Adaptive-Learning-Assessment-Academic-Analytics-System/releases/latest):
+- **Native Windows `.exe` (No Java Required):** Unzip **`AdaptiveLearn-v1.0.0-win-portable.zip`** and double-click **`AdaptiveLearn.exe`** (includes a bundled Java 21 runtime).
+- **Runnable JAR (Requires JDK 21 — recommended if Windows Smart App Control blocks unsigned `.exe` files):** Double-click **`AdaptiveLearn-v1.0.0-win.jar`** or run:
 
 ```powershell
 java -jar AdaptiveLearn-v1.0.0-win.jar
 ```
+
+> [!NOTE]
+> To rebuild the native Windows `.exe` bundle locally, run `.\scripts\build-win-exe.ps1` (uses JDK 21's built-in `jpackage`).
 
 ### Option 3: Build & Run Locally from Source
 **Prerequisites:** **JDK 21** (e.g., Eclipse Temurin 21) and **Apache Maven 3.9+**
