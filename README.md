@@ -6,6 +6,10 @@
   <a href="https://codespaces.new/AunMohammad254/Adaptive-Learning-Assessment-Academic-Analytics-System?quickstart=1">
     <img src="https://img.shields.io/badge/🚀_Run_Real_JavaFX_App_in_Browser-Open_in_GitHub_Codespaces-0E8EE9?style=for-the-badge&logo=github&logoColor=white" alt="Run Real JavaFX App in GitHub Codespaces" />
   </a>
+  &nbsp;
+  <a href="https://github.com/AunMohammad254/Adaptive-Learning-Assessment-Academic-Analytics-System/releases/latest">
+    <img src="https://img.shields.io/badge/⬇️_Download_Desktop_App-v1.0.0_JAR-16A34A?style=for-the-badge&logo=openjdk&logoColor=white" alt="Download Desktop App v1.0.0" />
+  </a>
 </p>
 
 <p align="center">
@@ -127,7 +131,14 @@ flowchart LR
 ### Option 1: Run the Real JavaFX App in Your Browser (Zero Local Install)
 Click [**Open in GitHub Codespaces**](https://codespaces.new/AunMohammad254/Adaptive-Learning-Assessment-Academic-Analytics-System?quickstart=1). The included [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) provisions **JDK 21 + Maven + a live noVNC desktop**, compiles the project, and launches the **real JavaFX 21 application** on forwarded port `6080` directly in your browser.
 
-### Option 2: Run Locally from Source
+### Option 2: Download Pre-Built Desktop JAR (No Maven Needed)
+Download **`AdaptiveLearn-v1.0.0-win.jar`** from the [**Latest GitHub Release**](https://github.com/AunMohammad254/Adaptive-Learning-Assessment-Academic-Analytics-System/releases/latest) (requires **JDK 21**) and run:
+
+```powershell
+java -jar AdaptiveLearn-v1.0.0-win.jar
+```
+
+### Option 3: Build & Run Locally from Source
 **Prerequisites:** **JDK 21** (e.g., Eclipse Temurin 21) and **Apache Maven 3.9+**
 
 ```powershell
@@ -137,7 +148,7 @@ mvn clean verify
 # 2. Launch the AdaptiveLearn desktop application via Maven
 mvn javafx:run
 
-# Or launch the self-contained runnable JAR directly (no Maven needed after packaging)
+# Or launch the self-contained runnable JAR directly
 java -jar target/adaptivelearn-runnable.jar
 ```
 
