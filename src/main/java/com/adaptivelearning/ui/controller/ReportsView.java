@@ -4,6 +4,7 @@ import com.adaptivelearning.exception.AppException;
 import com.adaptivelearning.model.*;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.RadialGauge;
 import com.adaptivelearning.ui.StatusBadgeCell;
 import com.adaptivelearning.ui.UiAnimations;
 import com.adaptivelearning.util.ValidationUtil;
@@ -34,6 +35,7 @@ public class ReportsView extends TabPane {
     private final Label highValue = new Label("—");
     private final Label lowValue = new Label("—");
     private final BarChart<String, Number> scoreChart;
+    private final StackPane gaugeHost = new StackPane();
     private final TableView<HardestQuestionStat> hardestTable = new TableView<>();
     private final TableView<Attempt> resultsTable = new TableView<>();
     private final Label exportBanner = new Label();
@@ -94,11 +96,25 @@ public class ReportsView extends TabPane {
         kpiCards.forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
         UiAnimations.staggerIn(kpiCards, 65);
 
+        HBox visualRow = new HBox(16);
+
         VBox chartCard = new VBox(8);
         chartCard.getStyleClass().add("card");
+        HBox.setHgrow(chartCard, Priority.ALWAYS);
         Label chartTitle = new Label("Student Score Distribution (%)");
         chartTitle.getStyleClass().add("section-title");
         chartCard.getChildren().addAll(chartTitle, scoreChart);
+
+        VBox gaugeCard = new VBox(10);
+        gaugeCard.getStyleClass().add("card");
+        gaugeCard.setAlignment(Pos.CENTER);
+        gaugeCard.setPrefWidth(250);
+        Label gTitle = new Label("Class Pass Ring");
+        gTitle.getStyleClass().add("section-title");
+        gaugeCard.getChildren().addAll(gTitle, gaugeHost);
+        UiAnimations.addHoverLift(gaugeCard);
+
+        visualRow.getChildren().addAll(chartCard, gaugeCard);
 
         HBox tablesRow = new HBox(16);
 
@@ -146,7 +162,7 @@ public class ReportsView extends TabPane {
 
         tablesRow.getChildren().addAll(hardestCard, resultsCard);
 
-        root.getChildren().addAll(toolbar, exportBanner, kpis, chartCard, tablesRow);
+        root.getChildren().addAll(toolbar, exportBanner, kpis, visualRow, tablesRow);
         if (!quizzes.isEmpty()) {
             quizCombo.setValue(quizzes.get(0));
             refreshAnalytics();
@@ -210,11 +226,16 @@ public class ReportsView extends TabPane {
                 passValue.setText("—");
                 highValue.setText("—");
                 lowValue.setText("—");
+                gaugeHost.getChildren().setAll(new RadialGauge(0.0, "No Data", ctx.isDarkMode()));
             } else {
                 avgValue.setText(String.format("%.1f / %.1f", report.getAverageScore(), report.getTotalMarks()));
                 UiAnimations.animateNumber(passValue, report.getPassRatePercentage(), "%.1f%%", 400);
                 UiAnimations.animateNumber(highValue, report.getHighestScore(), "%.1f", 400);
                 UiAnimations.animateNumber(lowValue, report.getLowestScore(), "%.1f", 400);
+                gaugeHost.getChildren().setAll(new RadialGauge(
+                        report.getPassRatePercentage(),
+                        report.getPassRatePercentage() >= 50 ? "Passing Rate" : "Low Pass Rate",
+                        ctx.isDarkMode()));
 
                 XYChart.Series<String, Number> series = new XYChart.Series<>();
                 for (Attempt a : report.getGradedAttempts()) {

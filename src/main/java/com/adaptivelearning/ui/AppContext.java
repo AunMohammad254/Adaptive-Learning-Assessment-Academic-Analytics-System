@@ -15,7 +15,9 @@ import java.nio.file.Path;
  * Keeps UI controllers completely free of SQL (NFR-04).
  */
 public class AppContext {
-    private static final String THEME_CSS = "/css/eduva-theme.css";
+    private static final String LIGHT_CSS = "/css/eduva-theme.css";
+    private static final String DARK_CSS = "/css/eduva-dark.css";
+    private boolean darkMode = false;
 
     private final Stage primaryStage;
     private final SessionContext sessionContext = new SessionContext();
@@ -65,12 +67,32 @@ public class AppContext {
         Scene scene = primaryStage.getScene();
         if (scene == null) {
             scene = new Scene(root, width, height);
-            String css = getClass().getResource(THEME_CSS).toExternalForm();
-            scene.getStylesheets().add(css);
+            applyTheme(scene);
             primaryStage.setScene(scene);
         } else {
             scene.setRoot(root);
+            applyTheme(scene);
         }
+    }
+
+    public boolean isDarkMode() {
+        return darkMode;
+    }
+
+    public void toggleDarkMode() {
+        darkMode = !darkMode;
+        Scene scene = primaryStage.getScene();
+        if (scene != null) {
+            applyTheme(scene);
+            if (scene.getRoot() != null) {
+                UiAnimations.fadeSlideIn(scene.getRoot(), 4, 180);
+            }
+        }
+    }
+
+    private void applyTheme(Scene scene) {
+        String css = getClass().getResource(darkMode ? DARK_CSS : LIGHT_CSS).toExternalForm();
+        scene.getStylesheets().setAll(css);
     }
 
     public void showLogin() {

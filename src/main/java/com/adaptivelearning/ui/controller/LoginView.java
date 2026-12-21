@@ -128,20 +128,34 @@ public class LoginView extends HBox {
         box.getStyleClass().add("login-card");
         box.setAlignment(Pos.CENTER_LEFT);
 
+        HBox welcomeRow = new HBox(10);
+        welcomeRow.setAlignment(Pos.CENTER_LEFT);
         Label welcome = new Label("Welcome Back");
-        welcome.setStyle("-fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
+        welcome.setStyle("-fx-font-size: 26px; -fx-font-weight: bold;");
+        Region sp = new Region();
+        HBox.setHgrow(sp, Priority.ALWAYS);
+        Button modeToggle = new Button(ctx.isDarkMode() ? "☀ Light" : "☾ Dark");
+        modeToggle.getStyleClass().add("btn-secondary");
+        modeToggle.setStyle("-fx-background-radius: 16; -fx-border-radius: 16; -fx-padding: 5 12 5 12;");
+        UiAnimations.addPressScale(modeToggle);
+        modeToggle.setOnAction(e -> {
+            ctx.toggleDarkMode();
+            modeToggle.setText(ctx.isDarkMode() ? "☀ Light" : "☾ Dark");
+        });
+        welcomeRow.getChildren().addAll(welcome, sp, modeToggle);
+
         Label prompt = new Label("Sign in to access your Adaptive Learning dashboard.");
-        prompt.setStyle("-fx-text-fill: #64748B; -fx-font-size: 13px;");
+        prompt.setStyle("-fx-opacity: 0.72; -fx-font-size: 13px;");
 
         Label userLbl = new Label("Username");
-        userLbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #334155;");
+        userLbl.setStyle("-fx-font-weight: bold;");
         usernameField.setPromptText("Enter your username (e.g. teacher1)");
         usernameError.getStyleClass().add("field-error");
         usernameError.setVisible(false);
         usernameError.setManaged(false);
 
         Label passLbl = new Label("Password");
-        passLbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #334155;");
+        passLbl.setStyle("-fx-font-weight: bold;");
         passwordField.setPromptText("Enter your password");
         passwordField.setOnAction(e -> handleLogin());
         passwordError.getStyleClass().add("field-error");
@@ -163,9 +177,9 @@ public class LoginView extends HBox {
 
         // Quick-fill demo credentials card (NFR-07 fictional demo accounts)
         VBox demoCard = new VBox(8);
-        demoCard.setStyle("-fx-background-color: #F4F7FC; -fx-border-color: #E2ECF7; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 14;");
+        demoCard.getStyleClass().add("sidebar-info-card");
         Label demoTitle = new Label("QUICK DEMO SIGN-IN (CLICK ROLE TO FILL)");
-        demoTitle.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: #294978;");
+        demoTitle.setStyle("-fx-font-size: 10.5px; -fx-font-weight: bold;");
 
         HBox quickButtons = new HBox(8,
                 demoFillBtn("Admin", "admin", "admin123"),
@@ -175,11 +189,11 @@ public class LoginView extends HBox {
         quickButtons.getChildren().forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
 
         Label demoNote = new Label("admin/admin123  ·  teacher1/teacher123  ·  student1/student123");
-        demoNote.setStyle("-fx-font-size: 11px; -fx-text-fill: #64748B;");
+        demoNote.setStyle("-fx-font-size: 11px; -fx-opacity: 0.72;");
         demoCard.getChildren().addAll(demoTitle, quickButtons, demoNote);
 
         box.getChildren().addAll(
-                welcome, prompt,
+                welcomeRow, prompt,
                 new Region(),
                 userLbl, usernameField, usernameError,
                 passLbl, passwordField, passwordError,

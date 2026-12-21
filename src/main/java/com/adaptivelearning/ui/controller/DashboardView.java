@@ -2,8 +2,10 @@ package com.adaptivelearning.ui.controller;
 
 import com.adaptivelearning.model.*;
 import com.adaptivelearning.model.question.Question;
+import com.adaptivelearning.ui.ActivityHeatmap;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.RadialGauge;
 import com.adaptivelearning.ui.StatusBadgeCell;
 import com.adaptivelearning.ui.UiAnimations;
 import com.adaptivelearning.util.ValidationUtil;
@@ -102,7 +104,7 @@ public class DashboardView extends ScrollPane {
         kpiCards.forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
         UiAnimations.staggerIn(kpiCards, 65);
 
-        // Middle row: Activity Log + Role Distribution PieChart
+        // Middle row: Activity Log + Active Ratio Gauge + Role Distribution PieChart
         HBox midRow = new HBox(16);
 
         VBox logCard = new VBox(12);
@@ -146,7 +148,17 @@ public class DashboardView extends ScrollPane {
         pie.setPrefHeight(270);
         chartCard.getChildren().addAll(cTitle, pie);
 
-        midRow.getChildren().addAll(logCard, chartCard);
+        VBox gaugeCard = new VBox(10);
+        gaugeCard.getStyleClass().add("card");
+        gaugeCard.setAlignment(Pos.CENTER);
+        gaugeCard.setPrefWidth(220);
+        Label gTitle = new Label("Active Ratio");
+        gTitle.getStyleClass().add("section-title");
+        double activePct = users.isEmpty() ? 0.0 : (activeUsers * 100.0 / users.size());
+        gaugeCard.getChildren().addAll(gTitle, new RadialGauge(activePct, "Active Users", ctx.isDarkMode()));
+        UiAnimations.addHoverLift(gaugeCard);
+
+        midRow.getChildren().addAll(logCard, gaugeCard, chartCard);
         content.getChildren().addAll(kpis, midRow);
     }
 
@@ -208,9 +220,13 @@ public class DashboardView extends ScrollPane {
         barChart.setLegendVisible(false);
         barChart.setPrefHeight(265);
         XYChart.Series<String, Number> series = new XYChart.Series<>();
+        double avgPass = 0.0;
+        int counted = 0;
         for (Quiz q : quizzes) {
             QuizAnalyticsReport rep = ctx.getAnalyticsService().getQuizAnalytics(teacher, q.getId());
             if (rep.getGradedAttemptCount() > 0) {
+                avgPass += rep.getPassRatePercentage();
+                counted++;
                 String label = q.getTitle().length() > 14 ? q.getTitle().substring(0, 14) + "…" : q.getTitle();
                 series.getData().add(new XYChart.Data<>(label, rep.getPassRatePercentage()));
             }
@@ -218,7 +234,17 @@ public class DashboardView extends ScrollPane {
         barChart.getData().add(series);
         chartCard.getChildren().addAll(cTitle, barChart);
 
-        midRow.getChildren().addAll(quizCard, chartCard);
+        VBox gaugeCard = new VBox(10);
+        gaugeCard.getStyleClass().add("card");
+        gaugeCard.setAlignment(Pos.CENTER);
+        gaugeCard.setPrefWidth(220);
+        Label gTitle = new Label("Overall Pass Rate");
+        gTitle.getStyleClass().add("section-title");
+        double overallPass = counted > 0 ? (avgPass / counted) : 0.0;
+        gaugeCard.getChildren().addAll(gTitle, new RadialGauge(overallPass, overallPass >= 50 ? "On Track" : "Needs Review", ctx.isDarkMode()));
+        UiAnimations.addHoverLift(gaugeCard);
+
+        midRow.getChildren().addAll(quizCard, gaugeCard, chartCard);
         content.getChildren().addAll(kpis, midRow);
     }
 
@@ -237,6 +263,29 @@ public class DashboardView extends ScrollPane {
         kpis.getChildren().addAll(kpiCards);
         kpiCards.forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
         UiAnimations.staggerIn(kpiCards, 65);
+
+        // Bento Visual Row: Radial Mastery Gauge + 28-Day Activity Heatmap (Style 2 + 4)
+        HBox bentoRow = new HBox(16);
+
+        VBox gaugeCard = new VBox(10);
+        gaugeCard.getStyleClass().add("card");
+        gaugeCard.setAlignment(Pos.CENTER);
+        gaugeCard.setPrefWidth(260);
+        Label gTitle = new Label("Mastery Gauge");
+        gTitle.getStyleClass().add("section-title");
+        double avg = progress.getOverallAveragePercentage();
+        String tier = avg >= 75 ? "Above Average" : (avg >= 50 ? "Passing" : "Needs Practice");
+        gaugeCard.getChildren().addAll(gTitle, new RadialGauge(avg, tier, ctx.isDarkMode()));
+        UiAnimations.addHoverLift(gaugeCard);
+
+        VBox heatmapCard = new VBox(10);
+        heatmapCard.getStyleClass().add("card");
+        HBox.setHgrow(heatmapCard, Priority.ALWAYS);
+        Label hTitle = new Label("Learning Activity Heatmap (Last 28 Days)");
+        hTitle.getStyleClass().add("section-title");
+        heatmapCard.getChildren().addAll(hTitle, new ActivityHeatmap(progress.getPastAttempts(), ctx.isDarkMode()));
+
+        bentoRow.getChildren().addAll(gaugeCard, heatmapCard);
 
         HBox midRow = new HBox(16);
 
@@ -347,10 +396,14 @@ public class DashboardView extends ScrollPane {
             List<Node> recBoxes = new ArrayList<>();
             for (WeakTopicRecommendation rec : progress.getWeakTopics()) {
                 VBox topicBox = new VBox(8);
-                topicBox.setStyle("-fx-background-color: #FEF2F2; -fx-border-color: #FECACA; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 14;");
+                topicBox.setStyle(ctx.isDarkMode()
+                        ? "-fx-background-color: rgba(251,113,133,0.10); -fx-border-color: rgba(251,113,133,0.35); -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 14;"
+                        : "-fx-background-color: #FEF2F2; -fx-border-color: #FECACA; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 14;");
                 Label header = new Label(String.format("%s — Current Average: %.1f%% (Up to 3 Practice Questions)",
                         rec.getTopic(), rec.getAveragePercentage()));
-                header.setStyle("-fx-text-fill: #991B1B; -fx-font-weight: bold; -fx-font-size: 13.5px;");
+                header.setStyle(ctx.isDarkMode()
+                        ? "-fx-text-fill: #FB7185; -fx-font-weight: bold; -fx-font-size: 13.5px;"
+                        : "-fx-text-fill: #991B1B; -fx-font-weight: bold; -fx-font-size: 13.5px;");
                 topicBox.getChildren().add(header);
 
                 int idx = 1;
@@ -359,11 +412,13 @@ public class DashboardView extends ScrollPane {
                     Label qLbl = new Label(String.format("%d. [%s · %s] %s",
                             idx++, pq.getType().getDisplayName(), pq.getDifficulty(), pq.getText()));
                     qLbl.setWrapText(true);
-                    qLbl.setStyle("-fx-text-fill: #1E293B; -fx-font-size: 12.5px;");
+                    qLbl.setStyle("-fx-font-size: 12.5px;");
 
                     Label ansLbl = new Label("Answer / Rubric: " + pq.getCorrectAnswerSummary());
                     ansLbl.setWrapText(true);
-                    ansLbl.setStyle("-fx-text-fill: #15803D; -fx-font-weight: 600; -fx-font-size: 12px;");
+                    ansLbl.setStyle(ctx.isDarkMode()
+                            ? "-fx-text-fill: #34D399; -fx-font-weight: 600; -fx-font-size: 12px;"
+                            : "-fx-text-fill: #15803D; -fx-font-weight: 600; -fx-font-size: 12px;");
                     ansLbl.setVisible(false);
                     ansLbl.setManaged(false);
 
@@ -386,7 +441,7 @@ public class DashboardView extends ScrollPane {
             UiAnimations.staggerIn(recBoxes, 80);
         }
 
-        content.getChildren().addAll(kpis, midRow, weakCard);
+        content.getChildren().addAll(kpis, bentoRow, midRow, weakCard);
     }
 
     private HBox kpiCard(String label, double numericValue, String format, String iconClass, String iconText, Runnable onClick) {
