@@ -90,6 +90,30 @@ public class QuizService {
         return published;
     }
 
+    public Quiz cloneQuizAsDraft(User actor, Long quizId) {
+        RoleGuard.requireRole(actor, Role.TEACHER);
+        Quiz source = quizRepository.findById(quizId)
+                .orElseThrow(() -> new EntityNotFoundException("Quiz #" + quizId + " was not found."));
+        Course course = courseService.getCourseOrThrow(source.getCourseId());
+        courseService.verifyTeacherOwnsCourse(actor, course);
+
+        java.time.LocalDateTime now = java.time.LocalDateTime.now().withSecond(0).withNano(0);
+        Quiz clone = new Quiz(
+                null,
+                source.getCourseId(),
+                source.getTitle() + " (Copy)",
+                source.getTimeLimitMinutes(),
+                now,
+                now.plusDays(7),
+                QuizStatus.DRAFT
+        );
+        clone.setQuestions(source.getQuestions());
+        Quiz saved = quizRepository.save(clone);
+        saved.setCourseCode(course.getCode());
+        activityLogService.record(actor, "CLONE_QUIZ", "Cloned quiz '" + source.getTitle() + "' as draft #" + saved.getId());
+        return saved;
+    }
+
     public void deleteDraftQuiz(User actor, Long quizId) {
         RoleGuard.requireRole(actor, Role.TEACHER);
         Quiz quiz = quizRepository.findById(quizId)

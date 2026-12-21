@@ -1,10 +1,14 @@
 package com.adaptivelearning.service;
 
 import com.adaptivelearning.model.ActivityLog;
+import com.adaptivelearning.model.Exportable;
 import com.adaptivelearning.model.Role;
 import com.adaptivelearning.model.User;
 import com.adaptivelearning.repository.ActivityLogRepository;
+import com.adaptivelearning.util.CsvExporter;
+import com.adaptivelearning.util.ValidationUtil;
 
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -27,5 +31,26 @@ public class ActivityLogService {
     public List<ActivityLog> getRecentLogs(User actor, int limit) {
         RoleGuard.requireRole(actor, Role.ADMIN, Role.TEACHER);
         return logRepository.findRecent(Math.max(1, limit));
+    }
+
+    public void exportLogsToCsv(User actor, int limit, Path targetFile) {
+        List<ActivityLog> logs = getRecentLogs(actor, limit);
+        Exportable exportable = new Exportable() {
+            @Override
+            public String[] getCsvHeaders() {
+                return new String[]{"Timestamp", "Username", "Action", "Details"};
+            }
+
+            @Override
+            public List<String[]> toCsvRows() {
+                return logs.stream().map(l -> new String[]{
+                        ValidationUtil.formatDateTime(l.getCreatedAt()),
+                        l.getUsername() != null ? l.getUsername() : "",
+                        l.getAction() != null ? l.getAction() : "",
+                        l.getDetails() != null ? l.getDetails() : ""
+                }).toList();
+            }
+        };
+        CsvExporter.exportToFile(exportable, targetFile);
     }
 }

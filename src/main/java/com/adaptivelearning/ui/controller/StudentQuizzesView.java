@@ -25,7 +25,11 @@ public class StudentQuizzesView extends VBox {
     private final AppContext ctx;
     private final MainShellView shell;
     private final TableView<Quiz> table = new TableView<>();
+    private final TextField searchField = new TextField();
+    private final ComboBox<String> courseFilter = new ComboBox<>();
+    private final ComboBox<String> statusFilter = new ComboBox<>();
     private final Label statusBanner = new Label();
+    private List<Quiz> allQuizzes = List.of();
 
     public StudentQuizzesView(AppContext ctx, MainShellView shell) {
         this.ctx = ctx;
@@ -42,8 +46,24 @@ public class StudentQuizzesView extends VBox {
 
         Button startBtn = new Button("Start Selected Quiz");
         startBtn.getStyleClass().add("btn-primary");
+        UiAnimations.addPressScale(startBtn);
         startBtn.setOnAction(e -> startSelectedQuiz());
         header.getChildren().addAll(title, spacer, startBtn);
+
+        searchField.setPromptText("Search quiz title or course...");
+        searchField.textProperty().addListener((o, ov, nv) -> applyFilters());
+        HBox.setHgrow(searchField, Priority.ALWAYS);
+
+        courseFilter.setValue("All Courses");
+        courseFilter.setOnAction(e -> applyFilters());
+
+        statusFilter.setItems(FXCollections.observableArrayList(
+                "All Statuses", "Open Now", "Pending", "Completed", "Upcoming", "Closed"));
+        statusFilter.setValue("All Statuses");
+        statusFilter.setOnAction(e -> applyFilters());
+
+        HBox filterBar = new HBox(10, searchField, courseFilter, statusFilter);
+        filterBar.setAlignment(Pos.CENTER_LEFT);
 
         statusBanner.setMaxWidth(Double.MAX_VALUE);
         statusBanner.setVisible(false);
@@ -66,7 +86,7 @@ public class StudentQuizzesView extends VBox {
         statusCol.setCellFactory(StatusBadgeCell.forStatus());
         table.getColumns().setAll(List.of(courseCol, titleCol, timeCol, windowCol, statusCol));
 
-        getChildren().addAll(header, statusBanner, table);
+        getChildren().addAll(header, filterBar, statusBanner, table);
         refresh();
     }
 
@@ -112,8 +132,33 @@ public class StudentQuizzesView extends VBox {
     }
 
     private void refresh() {
-        List<Quiz> quizzes = ctx.getQuizAttemptService().listAvailableQuizzesForStudent(ctx.getCurrentUser());
-        table.setItems(FXCollections.observableArrayList(quizzes));
+        allQuizzes = ctx.getQuizAttemptService().listAvailableQuizzesForStudent(ctx.getCurrentUser());
+        List<String> courses = new java.util.ArrayList<>();
+        courses.add("All Courses");
+        allQuizzes.stream().map(Quiz::getCourseCode).distinct().sorted().forEach(courses::add);
+        courseFilter.setItems(FXCollections.observableArrayList(courses));
+        if (!courses.contains(courseFilter.getValue())) {
+            courseFilter.setValue("All Courses");
+        }
+        applyFilters();
+    }
+
+    private void applyFilters() {
+        String qText = searchField.getText() == null ? "" : searchField.getText().trim().toLowerCase();
+        String cFilter = courseFilter.getValue();
+        String sFilter = statusFilter.getValue();
+
+        List<Quiz> filtered = allQuizzes.stream()
+                .filter(q -> qText.isEmpty()
+                        || q.getTitle().toLowerCase().contains(qText)
+                        || (q.getCourseCode() != null && q.getCourseCode().toLowerCase().contains(qText)))
+                .filter(q -> cFilter == null || "All Courses".equals(cFilter) || cFilter.equals(q.getCourseCode()))
+                .filter(q -> {
+                    if (sFilter == null || "All Statuses".equals(sFilter)) return true;
+                    return describeStatus(q).toLowerCase().contains(sFilter.toLowerCase());
+                })
+                .toList();
+        table.setItems(FXCollections.observableArrayList(filtered));
     }
 
     private void showError(String msg) {

@@ -15,6 +15,8 @@ import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
 
@@ -76,6 +78,20 @@ public class TakeQuizView extends BorderPane {
 
         renderQuestion(0);
         startCountdown();
+
+        // Keyboard navigation: Left / Right arrows switch questions when not typing in a TextArea
+        addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (getScene() != null && getScene().getFocusOwner() instanceof TextArea) {
+                return;
+            }
+            if (e.getCode() == KeyCode.RIGHT && currentIndex < questions.size() - 1) {
+                renderQuestion(currentIndex + 1);
+                e.consume();
+            } else if (e.getCode() == KeyCode.LEFT && currentIndex > 0) {
+                renderQuestion(currentIndex - 1);
+                e.consume();
+            }
+        });
     }
 
     private HBox buildTopBar() {

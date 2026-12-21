@@ -108,12 +108,23 @@ public class QuizBuilderView extends HBox {
             }
         });
 
+        Button cloneBtn = new Button("Clone as Draft");
+        cloneBtn.getStyleClass().add("btn-secondary");
+        cloneBtn.setMaxWidth(Double.MAX_VALUE);
+        UiAnimations.addPressScale(cloneBtn);
+        cloneBtn.setOnAction(e -> cloneSelectedQuiz());
+
         Button delBtn = new Button("Delete Draft");
         delBtn.getStyleClass().add("btn-danger");
         delBtn.setMaxWidth(Double.MAX_VALUE);
+        UiAnimations.addPressScale(delBtn);
         delBtn.setOnAction(e -> deleteSelectedDraft());
 
-        card.getChildren().addAll(header, statusBanner, quizTable, delBtn);
+        HBox listActions = new HBox(8, cloneBtn, delBtn);
+        HBox.setHgrow(cloneBtn, Priority.ALWAYS);
+        HBox.setHgrow(delBtn, Priority.ALWAYS);
+
+        card.getChildren().addAll(header, statusBanner, quizTable, listActions);
         return card;
     }
 
@@ -346,6 +357,22 @@ public class QuizBuilderView extends HBox {
             showFormError(String.join("\n", ex.getFieldErrors().values()));
         } catch (AppException ex) {
             showFormError(ex.getMessage());
+        }
+    }
+
+    private void cloneSelectedQuiz() {
+        Quiz sel = quizTable.getSelectionModel().getSelectedItem();
+        if (sel == null) {
+            DialogUtil.showInfo("Select Quiz", "Please select a quiz to clone as a new draft.");
+            return;
+        }
+        try {
+            Quiz cloned = ctx.getQuizService().cloneQuizAsDraft(ctx.getCurrentUser(), sel.getId());
+            showBanner("Cloned '" + sel.getTitle() + "' as new draft: " + cloned.getTitle(), true);
+            refreshQuizzes();
+            loadQuizIntoForm(cloned);
+        } catch (AppException ex) {
+            showBanner(ex.getMessage(), false);
         }
     }
 

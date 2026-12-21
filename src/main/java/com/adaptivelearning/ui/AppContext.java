@@ -20,6 +20,8 @@ public class AppContext {
     private boolean darkMode = false;
 
     private final Stage primaryStage;
+    private final DatabaseManager databaseManager;
+    private final DemoDataSeeder demoDataSeeder;
     private final SessionContext sessionContext = new SessionContext();
 
     private final AuthService authService;
@@ -36,20 +38,21 @@ public class AppContext {
     public AppContext(Stage primaryStage, Path dbPath) {
         this.primaryStage = primaryStage;
 
-        DatabaseManager db = dbPath != null ? new DatabaseManager(dbPath) : new DatabaseManager();
-        db.initializeSchema();
+        this.databaseManager = dbPath != null ? new DatabaseManager(dbPath) : new DatabaseManager();
+        this.databaseManager.initializeSchema();
 
-        UserRepository userRepo = new UserRepository(db);
-        CourseRepository courseRepo = new CourseRepository(db);
-        EnrollmentRepository enrollmentRepo = new EnrollmentRepository(db);
-        QuestionRepository questionRepo = new QuestionRepository(db);
-        QuizRepository quizRepo = new QuizRepository(db, questionRepo);
-        AttemptRepository attemptRepo = new AttemptRepository(db);
-        AnswerRepository answerRepo = new AnswerRepository(db, questionRepo);
-        ActivityLogRepository logRepo = new ActivityLogRepository(db);
+        UserRepository userRepo = new UserRepository(databaseManager);
+        CourseRepository courseRepo = new CourseRepository(databaseManager);
+        EnrollmentRepository enrollmentRepo = new EnrollmentRepository(databaseManager);
+        QuestionRepository questionRepo = new QuestionRepository(databaseManager);
+        QuizRepository quizRepo = new QuizRepository(databaseManager, questionRepo);
+        AttemptRepository attemptRepo = new AttemptRepository(databaseManager);
+        AnswerRepository answerRepo = new AnswerRepository(databaseManager, questionRepo);
+        ActivityLogRepository logRepo = new ActivityLogRepository(databaseManager);
 
-        new DemoDataSeeder(userRepo, courseRepo, enrollmentRepo, questionRepo,
-                quizRepo, attemptRepo, answerRepo, logRepo).seedIfEmpty();
+        this.demoDataSeeder = new DemoDataSeeder(userRepo, courseRepo, enrollmentRepo, questionRepo,
+                quizRepo, attemptRepo, answerRepo, logRepo);
+        this.demoDataSeeder.seedIfEmpty();
 
         this.activityLogService = new ActivityLogService(logRepo);
         this.authService = new AuthService(userRepo, activityLogService);
@@ -105,6 +108,15 @@ public class AppContext {
         User user = sessionContext.getCurrentUser();
         primaryStage.setTitle("Eduva · Adaptive Learning System (" + user.getRole() + ")");
         setRoot(new com.adaptivelearning.ui.controller.MainShellView(this), 1240, 780);
+    }
+
+    public void resetDemoData() {
+        RoleGuard.requireRole(getCurrentUser(), com.adaptivelearning.model.Role.ADMIN);
+        databaseManager.clearAllData();
+        demoDataSeeder.seedIfEmpty();
+        User freshAdmin = authService.login("admin", "admin123");
+        sessionContext.setCurrentUser(freshAdmin);
+        activityLogService.record(freshAdmin, "RESET_DEMO", "Administrator reset database to fresh demo dataset");
     }
 
     public Stage getPrimaryStage() { return primaryStage; }

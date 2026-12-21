@@ -109,6 +109,29 @@ public class UserService {
         return updated;
     }
 
+    public User changeOwnPassword(User actor, String currentPlainPassword, String newPlainPassword) {
+        RoleGuard.requireRole(actor, Role.ADMIN, Role.TEACHER, Role.STUDENT);
+        User existing = userRepository.findById(actor.getId())
+                .orElseThrow(() -> new EntityNotFoundException("User #" + actor.getId() + " was not found."));
+
+        Map<String, String> errors = new LinkedHashMap<>();
+        if (ValidationUtil.isBlank(currentPlainPassword)
+                || !PasswordHasher.verify(currentPlainPassword, existing.getPasswordHash())) {
+            errors.put("currentPassword", "Current password is incorrect.");
+        }
+        if (ValidationUtil.isBlank(newPlainPassword) || newPlainPassword.length() < 4) {
+            errors.put("newPassword", "New password must be at least 4 characters.");
+        }
+        if (!errors.isEmpty()) {
+            throw new ValidationException(errors);
+        }
+
+        existing.setPasswordHash(PasswordHasher.hash(newPlainPassword));
+        User updated = userRepository.save(existing);
+        activityLogService.record(updated, "CHANGE_PASSWORD", "User updated their own password");
+        return updated;
+    }
+
     public User setUserActive(User actor, Long userId, boolean active) {
         RoleGuard.requireRole(actor, Role.ADMIN);
         User existing = userRepository.findById(userId)

@@ -129,8 +129,12 @@ class AssessmentAndAnalyticsServicesTest {
         Quiz published = quizService.publishQuiz(teacher, emptyDraft.getId());
         assertEquals(QuizStatus.PUBLISHED, published.getStatus());
 
-        // FR-09: Published quiz cannot be edited
+        // FR-09: Published quiz cannot be edited, but CAN be cloned as a new Draft
         assertThrows(BusinessRuleException.class, () -> quizService.saveDraftQuiz(teacher, published));
+        Quiz cloned = quizService.cloneQuizAsDraft(teacher, published.getId());
+        assertEquals(QuizStatus.DRAFT, cloned.getStatus());
+        assertNotEquals(published.getId(), cloned.getId());
+        assertEquals(published.getQuestions().size(), cloned.getQuestions().size());
 
         // BR-09: Question in published quiz cannot be deleted; editing saves as a new copy
         assertThrows(BusinessRuleException.class, () -> questionBankService.deleteQuestion(teacher, q1.getId()));

@@ -105,9 +105,28 @@ class CoreServicesTest {
     }
 
     @Test
-    void activityLogsRecordImportantActionsFr20() {
+    void activityLogsRecordAndExportToCsvFr20() throws Exception {
         authService.login("admin", "admin123");
         List<?> logs = activityLogService.getRecentLogs(admin, 10);
         assertFalse(logs.isEmpty());
+
+        Path csv = tempDir.resolve("activity-log.csv");
+        activityLogService.exportLogsToCsv(admin, 50, csv);
+        String content = java.nio.file.Files.readString(csv);
+        assertTrue(content.contains("Timestamp,Username,Action,Details"));
+        assertTrue(content.contains("LOGIN"));
+    }
+
+    @Test
+    void userCanChangeOwnPasswordWithCurrentPasswordVerification() {
+        assertThrows(ValidationException.class,
+                () -> userService.changeOwnPassword(student1, "wrong_old", "newpass123"));
+        assertThrows(ValidationException.class,
+                () -> userService.changeOwnPassword(student1, "pass123", "12"));
+
+        User updated = userService.changeOwnPassword(student1, "pass123", "newpass123");
+        assertNotNull(updated);
+        assertThrows(AuthenticationException.class, () -> authService.login("s1", "pass123"));
+        assertEquals("s1", authService.login("s1", "newpass123").getUsername());
     }
 }

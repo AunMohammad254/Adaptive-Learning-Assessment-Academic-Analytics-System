@@ -1,5 +1,7 @@
 package com.adaptivelearning.ui.controller;
 
+import com.adaptivelearning.exception.AppException;
+import com.adaptivelearning.exception.ValidationException;
 import com.adaptivelearning.model.Quiz;
 import com.adaptivelearning.model.Role;
 import com.adaptivelearning.model.User;
@@ -13,9 +15,9 @@ import javafx.animation.Timeline;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.Tooltip;
+import javafx.scene.control.*;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
 
@@ -56,6 +58,14 @@ public class MainShellView extends BorderPane {
         contentHost.setPadding(new Insets(20, 26, 22, 26));
 
         navigate("dashboard");
+
+        // Global Ctrl+D shortcut to toggle Light/Dark mode
+        addEventFilter(KeyEvent.KEY_PRESSED, e -> {
+            if (e.isControlDown() && e.getCode() == KeyCode.D) {
+                toggleThemeAction();
+                e.consume();
+            }
+        });
     }
 
     private VBox buildSidebar() {
@@ -200,31 +210,77 @@ public class MainShellView extends BorderPane {
         themeToggleBtn.getStyleClass().add("btn-secondary");
         themeToggleBtn.setStyle("-fx-background-radius: 18; -fx-border-radius: 18; -fx-padding: 7 14 7 14;");
         UiAnimations.addPressScale(themeToggleBtn);
-        themeToggleBtn.setOnAction(e -> {
-            ctx.toggleDarkMode();
-            themeToggleBtn.setText(ctx.isDarkMode() ? "☀  Light Mode" : "☾  Dark Mode");
-            // Re-render current screen so custom canvas/gauge colors adapt immediately
-            if (!"take-quiz".equals(currentRoute)) {
-                navigate(currentRoute);
-            }
-        });
+        themeToggleBtn.setOnAction(e -> toggleThemeAction());
 
         HBox userPill = new HBox(10);
         userPill.getStyleClass().add("user-pill");
         userPill.setAlignment(Pos.CENTER_LEFT);
+        userPill.setStyle("-fx-cursor: hand;");
         Label avatar = new Label(initials(user.getFullName()));
         avatar.getStyleClass().add("avatar-circle");
         VBox userMeta = new VBox(0);
         Label uName = new Label(user.getFullName());
         uName.setStyle("-fx-font-weight: bold; -fx-font-size: 12.5px;");
-        Label uRole = new Label(user.getRole().name());
+        Label uRole = new Label(user.getRole().name() + " · Password");
         uRole.setStyle("-fx-font-size: 10.5px; -fx-opacity: 0.7;");
         userMeta.getChildren().addAll(uName, uRole);
         userPill.getChildren().addAll(avatar, userMeta);
+        Tooltip.install(userPill, new Tooltip("Click to change your password (Ctrl+D toggles Dark Mode)"));
+        userPill.setOnMouseClicked(e -> openChangePasswordDialog());
         UiAnimations.addHoverLift(userPill);
 
         topbar.getChildren().addAll(titles, spacer, themeToggleBtn, userPill);
         return topbar;
+    }
+
+    private void toggleThemeAction() {
+        ctx.toggleDarkMode();
+        themeToggleBtn.setText(ctx.isDarkMode() ? "☀  Light Mode" : "☾  Dark Mode");
+        if (!"take-quiz".equals(currentRoute)) {
+            navigate(currentRoute);
+        }
+    }
+
+    private void openChangePasswordDialog() {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        dialog.initOwner(ctx.getPrimaryStage());
+        dialog.setTitle("Change My Password");
+        dialog.setHeaderText("Update password for " + ctx.getCurrentUser().getUsername());
+
+        PasswordField currentField = new PasswordField();
+        currentField.setPromptText("Current password");
+        PasswordField newField = new PasswordField();
+        newField.setPromptText("New password (min 4 characters)");
+        PasswordField confirmField = new PasswordField();
+        confirmField.setPromptText("Confirm new password");
+
+        VBox content = new VBox(10,
+                new Label("Current Password"), currentField,
+                new Label("New Password"), newField,
+                new Label("Confirm New Password"), confirmField
+        );
+        content.setPadding(new Insets(12));
+        content.setPrefWidth(340);
+        dialog.getDialogPane().setContent(content);
+        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
+
+        dialog.showAndWait().ifPresent(bt -> {
+            if (bt != ButtonType.OK) return;
+            if (!newField.getText().equals(confirmField.getText())) {
+                DialogUtil.showError("Password Mismatch", "New password and confirmation do not match.");
+                return;
+            }
+            try {
+                User updated = ctx.getUserService().changeOwnPassword(
+                        ctx.getCurrentUser(), currentField.getText(), newField.getText());
+                ctx.getSessionContext().setCurrentUser(updated);
+                DialogUtil.showInfo("Password Updated", "Your password has been updated securely.");
+            } catch (ValidationException ex) {
+                DialogUtil.showError("Validation Error", String.join("\n", ex.getFieldErrors().values()));
+            } catch (AppException ex) {
+                DialogUtil.showError("Error", ex.getMessage());
+            }
+        });
     }
 
     public void navigate(String key) {

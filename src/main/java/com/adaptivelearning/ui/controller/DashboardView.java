@@ -6,6 +6,7 @@ import com.adaptivelearning.ui.ActivityHeatmap;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
 import com.adaptivelearning.ui.RadialGauge;
+import com.adaptivelearning.ui.ResultReviewDialog;
 import com.adaptivelearning.ui.StatusBadgeCell;
 import com.adaptivelearning.ui.UiAnimations;
 import com.adaptivelearning.util.ValidationUtil;
@@ -83,7 +84,25 @@ public class DashboardView extends ScrollPane {
             case STUDENT -> "student-quizzes";
         }));
 
-        hero.getChildren().addAll(texts, quickBtn);
+        HBox heroActions = new HBox(10, quickBtn);
+        heroActions.setAlignment(Pos.CENTER_RIGHT);
+        if (user.getRole() == Role.ADMIN) {
+            Button resetDemoBtn = new Button("Reset Demo Data");
+            resetDemoBtn.setStyle("-fx-background-color: rgba(255,255,255,0.18); -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-border-color: rgba(255,255,255,0.45); -fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 10 16 10 16; -fx-cursor: hand;");
+            UiAnimations.addPressScale(resetDemoBtn);
+            resetDemoBtn.setOnAction(e -> {
+                if (DialogUtil.confirm("Reset Demo Database (FR-18)",
+                        "Restore the database to the fresh fictional demo dataset?",
+                        "All current edits will be cleared and replaced with the clean seeded demo data.")) {
+                    ctx.resetDemoData();
+                    DialogUtil.showInfo("Demo Data Reset", "The database has been restored to the fresh demo dataset.");
+                    shell.navigate("dashboard");
+                }
+            });
+            heroActions.getChildren().add(resetDemoBtn);
+        }
+
+        hero.getChildren().addAll(texts, heroActions);
         return hero;
     }
 
@@ -333,18 +352,7 @@ public class DashboardView extends ScrollPane {
                         "This attempt still has written short answers waiting for teacher marking.");
                 return;
             }
-            StringBuilder sb = new StringBuilder();
-            sb.append(String.format("Quiz: %s\nScore: %.2f / %.2f (%.1f%%)\nResult: %s\n\nAnswer Feedback:\n",
-                    selected.getQuizTitle(), selected.getTotalScore(), selected.getMaxScore(),
-                    selected.getPercentage(), selected.isPassed() ? "PASS" : "FAIL"));
-            int i = 1;
-            for (Answer ans : selected.getAnswers()) {
-                sb.append(String.format("%d. Marks: %.1f/%.1f — %s\n",
-                        i++, ans.getMarksAwarded() != null ? ans.getMarksAwarded() : 0.0,
-                        ans.getMaxMarks(),
-                        ans.getFeedback() != null && !ans.getFeedback().isBlank() ? ans.getFeedback() : "Graded"));
-            }
-            DialogUtil.showInfo("Quiz Result", sb.toString());
+            ResultReviewDialog.show(ctx, selected);
         });
         attemptsCard.getChildren().addAll(attTitle, attTable, viewResBtn);
 

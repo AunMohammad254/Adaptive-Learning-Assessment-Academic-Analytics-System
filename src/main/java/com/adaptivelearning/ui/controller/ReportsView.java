@@ -201,13 +201,31 @@ public class ReportsView extends TabPane {
         detCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDetails()));
         table.getColumns().setAll(List.of(timeCol, userCol, actCol, detCol));
 
+        Button exportLogBtn = new Button("⬇  Export Log CSV");
+        exportLogBtn.getStyleClass().add("btn-success");
+        UiAnimations.addPressScale(exportLogBtn);
+        exportLogBtn.setOnAction(e -> {
+            FileChooser chooser = new FileChooser();
+            chooser.setTitle("Export Activity Log as CSV");
+            chooser.setInitialFileName("activity_log.csv");
+            chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files (*.csv)", "*.csv"));
+            File file = chooser.showSaveDialog(ctx.getPrimaryStage());
+            if (file == null) return;
+            try {
+                ctx.getActivityLogService().exportLogsToCsv(ctx.getCurrentUser(), 500, file.toPath());
+                DialogUtil.showInfo("Export Complete", "Activity log exported to:\n" + file.getAbsolutePath());
+            } catch (AppException ex) {
+                DialogUtil.showError("Export Failed", ex.getMessage());
+            }
+        });
+
         Button refreshBtn = new Button("Refresh");
         refreshBtn.getStyleClass().add("btn-secondary");
         UiAnimations.addPressScale(refreshBtn);
         refreshBtn.setOnAction(e -> table.setItems(FXCollections.observableArrayList(
                 ctx.getActivityLogService().getRecentLogs(ctx.getCurrentUser(), 100))));
 
-        header.getChildren().addAll(title, spacer, refreshBtn);
+        header.getChildren().addAll(title, spacer, exportLogBtn, refreshBtn);
         table.setItems(FXCollections.observableArrayList(
                 ctx.getActivityLogService().getRecentLogs(ctx.getCurrentUser(), 100)));
 
