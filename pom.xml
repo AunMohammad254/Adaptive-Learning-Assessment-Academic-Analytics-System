@@ -29,6 +29,25 @@
             <version>${javafx.version}</version>
         </dependency>
 
+        <!-- Modern JavaFX 21 UI/UX Theme & Components (AtlantaFX) -->
+        <dependency>
+            <groupId>io.github.mkpaz</groupId>
+            <artifactId>atlantafx-base</artifactId>
+            <version>2.0.1</version>
+        </dependency>
+
+        <!-- Crisp Vector SVG Icon Pack (Ikonli + Feather Icons) -->
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-javafx</artifactId>
+            <version>12.3.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.kordamp.ikonli</groupId>
+            <artifactId>ikonli-feather-pack</artifactId>
+            <version>12.3.1</version>
+        </dependency>
+
         <!-- Database driver. Not used yet: the repository code starts in Week 3. -->
         <dependency>
             <groupId>org.xerial</groupId>

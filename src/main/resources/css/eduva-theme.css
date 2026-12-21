@@ -650,3 +650,15 @@
 .scroll-pane > .viewport {
     -fx-background-color: transparent;
 }
+
+/* Ikonli Feather Vector Icon Colors (Light Mode) */
+.nav-btn .ikonli-font-icon { -fx-icon-color: #475569; }
+.nav-btn:hover .ikonli-font-icon { -fx-icon-color: #1E3A68; }
+.nav-btn-active .ikonli-font-icon { -fx-icon-color: #FFFFFF; }
+.btn-primary .ikonli-font-icon, .btn-accent .ikonli-font-icon, .btn-success .ikonli-font-icon { -fx-icon-color: #FFFFFF; }
+.btn-secondary .ikonli-font-icon { -fx-icon-color: #334155; }
+.btn-danger .ikonli-font-icon { -fx-icon-color: #DC2626; }
+.kpi-icon-blue .ikonli-font-icon { -fx-icon-color: #23477D; }
+.kpi-icon-green .ikonli-font-icon { -fx-icon-color: #15803D; }
+.kpi-icon-amber .ikonli-font-icon { -fx-icon-color: #B45309; }
+.kpi-icon-red .ikonli-font-icon { -fx-icon-color: #DC2626; }

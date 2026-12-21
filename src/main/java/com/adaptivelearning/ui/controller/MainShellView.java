@@ -1,5 +1,7 @@
 package com.adaptivelearning.ui.controller;
 
+import atlantafx.base.controls.Notification;
+import atlantafx.base.theme.Styles;
 import com.adaptivelearning.exception.AppException;
 import com.adaptivelearning.exception.ValidationException;
 import com.adaptivelearning.model.Quiz;
@@ -9,11 +11,9 @@ import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.AppLogo;
 import com.adaptivelearning.ui.DialogUtil;
 import com.adaptivelearning.ui.HelpShortcutsDialog;
+import com.adaptivelearning.ui.IconFactory;
 import com.adaptivelearning.ui.UiAnimations;
-import javafx.animation.Interpolator;
-import javafx.animation.KeyFrame;
-import javafx.animation.KeyValue;
-import javafx.animation.Timeline;
+import javafx.animation.*;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -22,6 +22,7 @@ import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.*;
 import javafx.util.Duration;
+import org.kordamp.ikonli.feather.Feather;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -37,10 +38,12 @@ public class MainShellView extends BorderPane {
     private final AppContext ctx;
     private final VBox navContainer = new VBox(6);
     private final Map<String, Button> navButtons = new LinkedHashMap<>();
-    private final Map<String, String[]> navLabels = new LinkedHashMap<>(); // [icon, fullLabel]
+    private final Map<String, String> navTitles = new LinkedHashMap<>();
     private final Label pageTitle = new Label("Dashboard");
     private final Label pageSubtitle = new Label("");
     private final StackPane contentHost = new StackPane();
+    private final StackPane rootOverlayHost = new StackPane();
+    private final VBox toastLayer = new VBox(8);
 
     private VBox sidebar;
     private VBox brandHeader;
@@ -61,8 +64,16 @@ public class MainShellView extends BorderPane {
         this.ctx = ctx;
         setLeft(buildSidebar());
         setTop(buildTopbar());
-        setCenter(contentHost);
         contentHost.setPadding(new Insets(20, 26, 22, 26));
+
+        toastLayer.setPickOnBounds(false);
+        toastLayer.setAlignment(Pos.TOP_RIGHT);
+        toastLayer.setPadding(new Insets(14, 24, 0, 0));
+        toastLayer.setMouseTransparent(false);
+        StackPane.setAlignment(toastLayer, Pos.TOP_RIGHT);
+
+        rootOverlayHost.getChildren().addAll(contentHost, toastLayer);
+        setCenter(rootOverlayHost);
 
         navigate("dashboard");
 
@@ -106,9 +117,10 @@ public class MainShellView extends BorderPane {
         brandSpacer = new Region();
         HBox.setHgrow(brandSpacer, Priority.ALWAYS);
 
-        collapseBtn = new Button("⇄");
+        collapseBtn = new Button();
+        collapseBtn.setGraphic(IconFactory.of(Feather.SIDEBAR, 15));
         collapseBtn.getStyleClass().add("btn-secondary");
-        collapseBtn.setStyle("-fx-padding: 5 9 5 9; -fx-font-size: 12px;");
+        collapseBtn.setStyle("-fx-padding: 6 8 6 8;");
         collapseBtn.setTooltip(new Tooltip("Collapse / Expand Sidebar"));
         UiAnimations.addPressScale(collapseBtn);
         collapseBtn.setOnAction(e -> toggleSidebar());
@@ -120,21 +132,21 @@ public class MainShellView extends BorderPane {
         menuLabel.getStyleClass().add("nav-section-label");
 
         Role role = user.getRole();
-        addNav("dashboard", "⊞", "Dashboard");
+        addNav("dashboard", Feather.GRID, "Dashboard");
         if (role == Role.ADMIN) {
-            addNav("users", "◉", "User Accounts");
-            addNav("courses", "▤", "Courses & Enrollments");
-            addNav("reports", "▥", "Analytics & Logs");
+            addNav("users", Feather.USERS, "User Accounts");
+            addNav("courses", Feather.BOOK_OPEN, "Courses & Enrollments");
+            addNav("reports", Feather.BAR_CHART_2, "Analytics & Logs");
         } else if (role == Role.TEACHER) {
-            addNav("courses", "▤", "My Courses");
-            addNav("questions", "☰", "Question Bank");
-            addNav("quizzes", "✎", "Quiz Builder");
+            addNav("courses", Feather.BOOK_OPEN, "My Courses");
+            addNav("questions", Feather.DATABASE, "Question Bank");
+            addNav("quizzes", Feather.EDIT_3, "Quiz Builder");
             int pendingCount = ctx.getRubricMarkingService().listPendingShortAnswers(user).size();
-            addNav("marking", "✓", pendingCount > 0 ? "Rubric Marking (" + pendingCount + ")" : "Rubric Marking");
-            addNav("reports", "▥", "Reports & CSV");
+            addNav("marking", Feather.CHECK_SQUARE, pendingCount > 0 ? "Rubric Marking (" + pendingCount + ")" : "Rubric Marking");
+            addNav("reports", Feather.BAR_CHART_2, "Reports & CSV");
         } else if (role == Role.STUDENT) {
-            addNav("courses", "▤", "My Courses");
-            addNav("student-quizzes", "✎", "Quizzes");
+            addNav("courses", Feather.BOOK_OPEN, "My Courses");
+            addNav("student-quizzes", Feather.EDIT_3, "Quizzes");
         }
 
         Region spacer = new Region();
@@ -149,7 +161,9 @@ public class MainShellView extends BorderPane {
         infoSub.setWrapText(true);
         infoCard.getChildren().addAll(infoTitle, infoSub);
 
-        logoutBtn = new Button("⏻   Sign Out");
+        logoutBtn = new Button("Sign Out");
+        logoutBtn.setGraphic(IconFactory.of(Feather.LOG_OUT, 15));
+        logoutBtn.setGraphicTextGap(10);
         logoutBtn.getStyleClass().add("btn-danger");
         logoutBtn.setMaxWidth(Double.MAX_VALUE);
         logoutBtn.setTooltip(new Tooltip("Sign Out"));
@@ -202,28 +216,30 @@ public class MainShellView extends BorderPane {
         infoCard.setManaged(!sidebarCollapsed);
 
         navButtons.forEach((key, btn) -> {
-            String[] pair = navLabels.get(key);
-            btn.setText(sidebarCollapsed ? pair[0] : pair[0] + "   " + pair[1]);
+            String title = navTitles.get(key);
+            btn.setText(sidebarCollapsed ? "" : title);
             btn.getStyleClass().remove("nav-btn-collapsed");
             if (sidebarCollapsed) {
                 btn.getStyleClass().add("nav-btn-collapsed");
             }
         });
-        logoutBtn.setText(sidebarCollapsed ? "⏻" : "⏻   Sign Out");
+        logoutBtn.setText(sidebarCollapsed ? "" : "Sign Out");
         logoutBtn.getStyleClass().remove("nav-btn-collapsed");
         if (sidebarCollapsed) {
             logoutBtn.getStyleClass().add("nav-btn-collapsed");
         }
     }
 
-    private void addNav(String key, String icon, String label) {
-        Button btn = new Button(icon + "   " + label);
+    private void addNav(String key, Feather icon, String label) {
+        Button btn = new Button(label);
+        btn.setGraphic(IconFactory.of(icon, 16));
+        btn.setGraphicTextGap(12);
         btn.getStyleClass().add("nav-btn");
         btn.setTooltip(new Tooltip(label));
         UiAnimations.addPressScale(btn);
         btn.setOnAction(e -> navigate(key));
         navButtons.put(key, btn);
-        navLabels.put(key, new String[]{icon, label});
+        navTitles.put(key, label);
         navContainer.getChildren().add(btn);
     }
 
@@ -240,8 +256,10 @@ public class MainShellView extends BorderPane {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        // Style 4 Live Light / Dark Mode Toggle Pill
-        themeToggleBtn = new Button(ctx.isDarkMode() ? "☀  Light Mode" : "☾  Dark Mode");
+        // Style 4 Live Light / Dark Mode Toggle Pill with Feather Sun/Moon Icon
+        themeToggleBtn = new Button(ctx.isDarkMode() ? "Light" : "Dark");
+        themeToggleBtn.setGraphic(IconFactory.of(ctx.isDarkMode() ? Feather.SUN : Feather.MOON, 15));
+        themeToggleBtn.setGraphicTextGap(7);
         themeToggleBtn.getStyleClass().add("btn-secondary");
         themeToggleBtn.setStyle("-fx-background-radius: 18; -fx-border-radius: 18; -fx-padding: 7 14 7 14;");
         UiAnimations.addPressScale(themeToggleBtn);
@@ -264,9 +282,10 @@ public class MainShellView extends BorderPane {
         userPill.setOnMouseClicked(e -> openChangePasswordDialog());
         UiAnimations.addHoverLift(userPill);
 
-        Button helpBtn = new Button("?");
+        Button helpBtn = new Button();
+        helpBtn.setGraphic(IconFactory.of(Feather.HELP_CIRCLE, 16));
         helpBtn.getStyleClass().add("btn-secondary");
-        helpBtn.setStyle("-fx-background-radius: 18; -fx-border-radius: 18; -fx-min-width: 34; -fx-min-height: 34; -fx-font-weight: bold;");
+        helpBtn.setStyle("-fx-background-radius: 18; -fx-border-radius: 18; -fx-min-width: 34; -fx-min-height: 34;");
         helpBtn.setTooltip(new Tooltip("Quick Guide & Keyboard Shortcuts (F1)"));
         UiAnimations.addPressScale(helpBtn);
         helpBtn.setOnAction(e -> HelpShortcutsDialog.show(ctx));
@@ -275,12 +294,35 @@ public class MainShellView extends BorderPane {
         return topbar;
     }
 
+    public void showToast(String message, boolean success) {
+        Notification toast = new Notification(
+                message,
+                IconFactory.of(success ? Feather.CHECK_CIRCLE : Feather.ALERT_CIRCLE, 16)
+        );
+        toast.getStyleClass().addAll(Styles.ELEVATED_2, success ? Styles.SUCCESS : Styles.DANGER);
+        toast.setMaxWidth(380);
+        toast.setOnClose(e -> toastLayer.getChildren().remove(toast));
+        toastLayer.getChildren().add(toast);
+        UiAnimations.fadeSlideIn(toast, -10, 200);
+
+        PauseTransition autoHide = new PauseTransition(Duration.seconds(3.5));
+        autoHide.setOnFinished(e -> {
+            FadeTransition out = new FadeTransition(Duration.millis(220), toast);
+            out.setToValue(0);
+            out.setOnFinished(ev -> toastLayer.getChildren().remove(toast));
+            out.play();
+        });
+        autoHide.play();
+    }
+
     private void toggleThemeAction() {
         ctx.toggleDarkMode();
-        themeToggleBtn.setText(ctx.isDarkMode() ? "☀  Light Mode" : "☾  Dark Mode");
+        themeToggleBtn.setText(ctx.isDarkMode() ? "Light" : "Dark");
+        themeToggleBtn.setGraphic(IconFactory.of(ctx.isDarkMode() ? Feather.SUN : Feather.MOON, 15));
         if (!"take-quiz".equals(currentRoute)) {
             navigate(currentRoute);
         }
+        showToast("Switched to " + (ctx.isDarkMode() ? "Dark Glass" : "Eduva Light") + " theme", true);
     }
 
     private void openChangePasswordDialog() {
@@ -399,9 +441,9 @@ public class MainShellView extends BorderPane {
         if (user != null && user.getRole() == Role.TEACHER && navButtons.containsKey("marking")) {
             int pendingCount = ctx.getRubricMarkingService().listPendingShortAnswers(user).size();
             String label = pendingCount > 0 ? "Rubric Marking (" + pendingCount + ")" : "Rubric Marking";
-            navLabels.put("marking", new String[]{"✓", label});
+            navTitles.put("marking", label);
             Button btn = navButtons.get("marking");
-            btn.setText(sidebarCollapsed ? "✓" : "✓   " + label);
+            btn.setText(sidebarCollapsed ? "" : label);
         }
     }
 

@@ -8,9 +8,11 @@ import com.adaptivelearning.model.QuizStatus;
 import com.adaptivelearning.model.question.Question;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.IconFactory;
 import com.adaptivelearning.ui.QuizPreviewDialog;
 import com.adaptivelearning.ui.StatusBadgeCell;
 import com.adaptivelearning.ui.UiAnimations;
+import org.kordamp.ikonli.feather.Feather;
 import com.adaptivelearning.util.ValidationUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -110,12 +112,16 @@ public class QuizBuilderView extends HBox {
         });
 
         Button cloneBtn = new Button("Clone as Draft");
+        cloneBtn.setGraphic(IconFactory.of(Feather.COPY, 14));
+        cloneBtn.setGraphicTextGap(6);
         cloneBtn.getStyleClass().add("btn-secondary");
         cloneBtn.setMaxWidth(Double.MAX_VALUE);
         UiAnimations.addPressScale(cloneBtn);
         cloneBtn.setOnAction(e -> cloneSelectedQuiz());
 
         Button delBtn = new Button("Delete Draft");
+        delBtn.setGraphic(IconFactory.of(Feather.TRASH_2, 14));
+        delBtn.setGraphicTextGap(6);
         delBtn.getStyleClass().add("btn-danger");
         delBtn.setMaxWidth(Double.MAX_VALUE);
         UiAnimations.addPressScale(delBtn);
@@ -177,6 +183,8 @@ public class QuizBuilderView extends HBox {
         publishBtn.setOnAction(e -> publishQuiz());
 
         Button previewBtn = new Button("Preview as Student");
+        previewBtn.setGraphic(IconFactory.of(Feather.EYE, 14));
+        previewBtn.setGraphicTextGap(6);
         previewBtn.getStyleClass().add("btn-secondary");
         UiAnimations.addPressScale(previewBtn);
         previewBtn.setOnAction(e -> {

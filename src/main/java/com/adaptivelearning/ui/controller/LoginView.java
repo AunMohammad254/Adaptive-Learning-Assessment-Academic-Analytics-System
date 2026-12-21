@@ -5,7 +5,9 @@ import com.adaptivelearning.exception.ValidationException;
 import com.adaptivelearning.model.User;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.AppLogo;
+import com.adaptivelearning.ui.IconFactory;
 import com.adaptivelearning.ui.UiAnimations;
+import org.kordamp.ikonli.feather.Feather;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
@@ -134,13 +136,16 @@ public class LoginView extends HBox {
         welcome.setStyle("-fx-font-size: 26px; -fx-font-weight: bold;");
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
-        Button modeToggle = new Button(ctx.isDarkMode() ? "☀ Light" : "☾ Dark");
+        Button modeToggle = new Button(ctx.isDarkMode() ? "Light" : "Dark");
+        modeToggle.setGraphic(IconFactory.of(ctx.isDarkMode() ? Feather.SUN : Feather.MOON, 14));
+        modeToggle.setGraphicTextGap(6);
         modeToggle.getStyleClass().add("btn-secondary");
         modeToggle.setStyle("-fx-background-radius: 16; -fx-border-radius: 16; -fx-padding: 5 12 5 12;");
         UiAnimations.addPressScale(modeToggle);
         modeToggle.setOnAction(e -> {
             ctx.toggleDarkMode();
-            modeToggle.setText(ctx.isDarkMode() ? "☀ Light" : "☾ Dark");
+            modeToggle.setText(ctx.isDarkMode() ? "Light" : "Dark");
+            modeToggle.setGraphic(IconFactory.of(ctx.isDarkMode() ? Feather.SUN : Feather.MOON, 14));
         });
         welcomeRow.getChildren().addAll(welcome, sp, modeToggle);
 

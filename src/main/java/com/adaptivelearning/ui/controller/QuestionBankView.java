@@ -9,8 +9,10 @@ import com.adaptivelearning.model.question.ShortAnswerQuestion;
 import com.adaptivelearning.model.question.TrueFalseQuestion;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.IconFactory;
 import com.adaptivelearning.ui.StatusBadgeCell;
 import com.adaptivelearning.ui.UiAnimations;
+import org.kordamp.ikonli.feather.Feather;
 import javafx.beans.property.SimpleDoubleProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -116,13 +118,17 @@ public class QuestionBankView extends HBox {
         diffFilter.setValue("All Difficulties");
         diffFilter.setOnAction(e -> refreshTable());
 
-        Button importBtn = new Button("⬆ Import CSV");
+        Button importBtn = new Button("Import CSV");
+        importBtn.setGraphic(IconFactory.of(Feather.UPLOAD, 14));
+        importBtn.setGraphicTextGap(6);
         importBtn.getStyleClass().add("btn-secondary");
         UiAnimations.addPressScale(importBtn);
         importBtn.setTooltip(new Tooltip("Format: Type,Topic,Difficulty,Marks,Text,OptionsOrCorrect,CorrectIndex"));
         importBtn.setOnAction(e -> importCsvQuestions());
 
-        Button newBtn = new Button("+ Add Question");
+        Button newBtn = new Button("Add Question");
+        newBtn.setGraphic(IconFactory.of(Feather.PLUS, 14));
+        newBtn.setGraphicTextGap(6);
         newBtn.getStyleClass().add("btn-primary");
         UiAnimations.addPressScale(newBtn);
         newBtn.setOnAction(e -> clearForm());

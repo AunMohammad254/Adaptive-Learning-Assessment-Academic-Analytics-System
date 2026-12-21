@@ -5,11 +5,13 @@ import com.adaptivelearning.model.question.Question;
 import com.adaptivelearning.ui.ActivityHeatmap;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.IconFactory;
 import com.adaptivelearning.ui.InteractivePracticeDialog;
 import com.adaptivelearning.ui.RadialGauge;
 import com.adaptivelearning.ui.ResultReviewDialog;
 import com.adaptivelearning.ui.StatusBadgeCell;
 import com.adaptivelearning.ui.UiAnimations;
+import org.kordamp.ikonli.feather.Feather;
 import com.adaptivelearning.util.ValidationUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -97,8 +99,8 @@ public class DashboardView extends ScrollPane {
                         "Restore the database to the fresh fictional demo dataset?",
                         "All current edits will be cleared and replaced with the clean seeded demo data.")) {
                     ctx.resetDemoData();
-                    DialogUtil.showInfo("Demo Data Reset", "The database has been restored to the fresh demo dataset.");
                     shell.navigate("dashboard");
+                    shell.showToast("Database restored to fresh demo dataset.", true);
                 }
             });
             heroActions.getChildren().add(resetDemoBtn);
@@ -116,10 +118,10 @@ public class DashboardView extends ScrollPane {
         long activeCourses = courses.stream().filter(c -> !c.isArchived()).count();
 
         List<Node> kpiCards = List.of(
-                kpiCard("TOTAL USERS", users.size(), "%d", "kpi-icon-blue", "◉", () -> shell.navigate("users")),
-                kpiCard("ACTIVE ACCOUNTS", activeUsers, "%d", "kpi-icon-green", "✓", () -> shell.navigate("users")),
-                kpiCard("ACTIVE COURSES", activeCourses, "%d", "kpi-icon-amber", "▤", () -> shell.navigate("courses")),
-                kpiCard("RECENT EVENTS", logs.size(), "%d", "kpi-icon-blue", "▥", () -> shell.navigate("reports"))
+                kpiCard("TOTAL USERS", users.size(), "%d", "kpi-icon-blue", Feather.USERS, () -> shell.navigate("users")),
+                kpiCard("ACTIVE ACCOUNTS", activeUsers, "%d", "kpi-icon-green", Feather.USER_CHECK, () -> shell.navigate("users")),
+                kpiCard("ACTIVE COURSES", activeCourses, "%d", "kpi-icon-amber", Feather.BOOK_OPEN, () -> shell.navigate("courses")),
+                kpiCard("RECENT EVENTS", logs.size(), "%d", "kpi-icon-blue", Feather.ACTIVITY, () -> shell.navigate("reports"))
         );
         HBox kpis = new HBox(14);
         kpis.getChildren().addAll(kpiCards);
@@ -191,11 +193,11 @@ public class DashboardView extends ScrollPane {
         long publishedCount = quizzes.stream().filter(q -> q.getStatus() == QuizStatus.PUBLISHED).count();
 
         List<Node> kpiCards = List.of(
-                kpiCard("MY COURSES", courses.size(), "%d", "kpi-icon-blue", "▤", () -> shell.navigate("courses")),
-                kpiCard("TOTAL QUIZZES", quizzes.size(), "%d", "kpi-icon-green", "✎", () -> shell.navigate("quizzes")),
-                kpiCard("PUBLISHED", publishedCount, "%d", "kpi-icon-blue", "✓", () -> shell.navigate("quizzes")),
+                kpiCard("MY COURSES", courses.size(), "%d", "kpi-icon-blue", Feather.BOOK_OPEN, () -> shell.navigate("courses")),
+                kpiCard("TOTAL QUIZZES", quizzes.size(), "%d", "kpi-icon-green", Feather.EDIT_3, () -> shell.navigate("quizzes")),
+                kpiCard("PUBLISHED", publishedCount, "%d", "kpi-icon-blue", Feather.CHECK_CIRCLE, () -> shell.navigate("quizzes")),
                 kpiCard("WAITING MARKING", pending.size(), "%d",
-                        pending.isEmpty() ? "kpi-icon-green" : "kpi-icon-red", "!", () -> shell.navigate("marking"))
+                        pending.isEmpty() ? "kpi-icon-green" : "kpi-icon-red", Feather.CLOCK, () -> shell.navigate("marking"))
         );
         HBox kpis = new HBox(14);
         kpis.getChildren().addAll(kpiCards);
@@ -276,11 +278,11 @@ public class DashboardView extends ScrollPane {
         StudentProgressReport progress = ctx.getAnalyticsService().getStudentProgress(student);
 
         List<Node> kpiCards = List.of(
-                kpiCard("ENROLLED COURSES", courses.size(), "%d", "kpi-icon-blue", "▤", () -> shell.navigate("courses")),
-                kpiCard("OVERALL AVERAGE", progress.getOverallAveragePercentage(), "%.1f%%", "kpi-icon-green", "%", null),
-                kpiCard("QUIZ ATTEMPTS", progress.getPastAttempts().size(), "%d", "kpi-icon-amber", "✎", () -> shell.navigate("student-quizzes")),
+                kpiCard("ENROLLED COURSES", courses.size(), "%d", "kpi-icon-blue", Feather.BOOK_OPEN, () -> shell.navigate("courses")),
+                kpiCard("OVERALL AVERAGE", progress.getOverallAveragePercentage(), "%.1f%%", "kpi-icon-green", Feather.TRENDING_UP, null),
+                kpiCard("QUIZ ATTEMPTS", progress.getPastAttempts().size(), "%d", "kpi-icon-amber", Feather.EDIT_3, () -> shell.navigate("student-quizzes")),
                 kpiCard("WEAK TOPICS (<50%)", progress.getWeakTopics().size(), "%d",
-                        progress.getWeakTopics().isEmpty() ? "kpi-icon-green" : "kpi-icon-red", "!", null)
+                        progress.getWeakTopics().isEmpty() ? "kpi-icon-green" : "kpi-icon-red", Feather.TARGET, null)
         );
         HBox kpis = new HBox(14);
         kpis.getChildren().addAll(kpiCards);
@@ -467,7 +469,7 @@ public class DashboardView extends ScrollPane {
         content.getChildren().addAll(kpis, bentoRow, midRow, weakCard);
     }
 
-    private HBox kpiCard(String label, double numericValue, String format, String iconClass, String iconText, Runnable onClick) {
+    private HBox kpiCard(String label, double numericValue, String format, String iconClass, Feather featherIcon, Runnable onClick) {
         HBox card = new HBox(12);
         card.getStyleClass().add("kpi-card");
         card.setAlignment(Pos.CENTER_LEFT);
@@ -481,10 +483,10 @@ public class DashboardView extends ScrollPane {
         texts.getChildren().addAll(l, v);
         HBox.setHgrow(texts, Priority.ALWAYS);
 
-        Label icon = new Label(iconText);
-        icon.getStyleClass().add(iconClass);
+        StackPane iconBox = new StackPane(IconFactory.of(featherIcon, 18));
+        iconBox.getStyleClass().add(iconClass);
 
-        card.getChildren().addAll(texts, icon);
+        card.getChildren().addAll(texts, iconBox);
         UiAnimations.addHoverLift(card);
         if (onClick != null) {
             card.setOnMouseClicked(e -> onClick.run());

@@ -1,9 +1,12 @@
 package com.adaptivelearning.ui;
 
+import atlantafx.base.theme.PrimerDark;
+import atlantafx.base.theme.PrimerLight;
 import com.adaptivelearning.model.User;
 import com.adaptivelearning.repository.*;
 import com.adaptivelearning.service.*;
 import com.adaptivelearning.util.SessionContext;
+import javafx.application.Application;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
@@ -97,6 +100,10 @@ public class AppContext {
     }
 
     private void applyTheme(Scene scene) {
+        // AtlantaFX Primer Light / Dark base stylesheet for polished native controls & dialogs
+        Application.setUserAgentStylesheet(darkMode
+                ? new PrimerDark().getUserAgentStylesheet()
+                : new PrimerLight().getUserAgentStylesheet());
         String css = getClass().getResource(darkMode ? DARK_CSS : LIGHT_CSS).toExternalForm();
         scene.getStylesheets().setAll(css);
     }

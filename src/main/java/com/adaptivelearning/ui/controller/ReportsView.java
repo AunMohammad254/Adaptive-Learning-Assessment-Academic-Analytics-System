@@ -4,9 +4,11 @@ import com.adaptivelearning.exception.AppException;
 import com.adaptivelearning.model.*;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.IconFactory;
 import com.adaptivelearning.ui.RadialGauge;
 import com.adaptivelearning.ui.StatusBadgeCell;
 import com.adaptivelearning.ui.UiAnimations;
+import org.kordamp.ikonli.feather.Feather;
 import com.adaptivelearning.util.ValidationUtil;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -74,7 +76,9 @@ public class ReportsView extends TabPane {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        Button exportBtn = new Button("⬇  Export Results to CSV (FR-17)");
+        Button exportBtn = new Button("Export Results to CSV (FR-17)");
+        exportBtn.setGraphic(IconFactory.of(Feather.DOWNLOAD, 14));
+        exportBtn.setGraphicTextGap(6);
         exportBtn.getStyleClass().add("btn-success");
         UiAnimations.addPressScale(exportBtn);
         exportBtn.setOnAction(e -> exportCsv());
@@ -201,7 +205,9 @@ public class ReportsView extends TabPane {
         detCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDetails()));
         table.getColumns().setAll(List.of(timeCol, userCol, actCol, detCol));
 
-        Button exportLogBtn = new Button("⬇  Export Log CSV");
+        Button exportLogBtn = new Button("Export Log CSV");
+        exportLogBtn.setGraphic(IconFactory.of(Feather.DOWNLOAD, 14));
+        exportLogBtn.setGraphicTextGap(6);
         exportLogBtn.getStyleClass().add("btn-success");
         UiAnimations.addPressScale(exportLogBtn);
         exportLogBtn.setOnAction(e -> {
