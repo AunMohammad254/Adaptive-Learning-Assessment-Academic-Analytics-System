@@ -5,6 +5,7 @@ import com.adaptivelearning.model.question.Question;
 import com.adaptivelearning.ui.ActivityHeatmap;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.InteractivePracticeDialog;
 import com.adaptivelearning.ui.RadialGauge;
 import com.adaptivelearning.ui.ResultReviewDialog;
 import com.adaptivelearning.ui.StatusBadgeCell;
@@ -22,6 +23,7 @@ import javafx.scene.layout.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Rich Eduva-styled Role Dashboard with animated KPI counters, interactive charts,
@@ -240,15 +242,16 @@ public class DashboardView extends ScrollPane {
         barChart.setLegendVisible(false);
         barChart.setPrefHeight(265);
         XYChart.Series<String, Number> series = new XYChart.Series<>();
+        Map<Long, Double> passRatesByQuiz = ctx.getAnalyticsService().getTeacherQuizPassRates(teacher);
         double avgPass = 0.0;
         int counted = 0;
         for (Quiz q : quizzes) {
-            QuizAnalyticsReport rep = ctx.getAnalyticsService().getQuizAnalytics(teacher, q.getId());
-            if (rep.getGradedAttemptCount() > 0) {
-                avgPass += rep.getPassRatePercentage();
+            Double rate = passRatesByQuiz.get(q.getId());
+            if (rate != null) {
+                avgPass += rate;
                 counted++;
                 String label = q.getTitle().length() > 14 ? q.getTitle().substring(0, 14) + "…" : q.getTitle();
-                series.getData().add(new XYChart.Data<>(label, rep.getPassRatePercentage()));
+                series.getData().add(new XYChart.Data<>(label, rate));
             }
         }
         barChart.getData().add(series);
@@ -410,12 +413,21 @@ public class DashboardView extends ScrollPane {
                 topicBox.setStyle(ctx.isDarkMode()
                         ? "-fx-background-color: rgba(251,113,133,0.10); -fx-border-color: rgba(251,113,133,0.35); -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 14;"
                         : "-fx-background-color: #FEF2F2; -fx-border-color: #FECACA; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 14;");
+                HBox topicHeader = new HBox(10);
+                topicHeader.setAlignment(Pos.CENTER_LEFT);
                 Label header = new Label(String.format("%s — Current Average: %.1f%% (Up to 3 Practice Questions)",
                         rec.getTopic(), rec.getAveragePercentage()));
                 header.setStyle(ctx.isDarkMode()
                         ? "-fx-text-fill: #FB7185; -fx-font-weight: bold; -fx-font-size: 13.5px;"
                         : "-fx-text-fill: #991B1B; -fx-font-weight: bold; -fx-font-size: 13.5px;");
-                topicBox.getChildren().add(header);
+                Region hSp = new Region();
+                HBox.setHgrow(hSp, Priority.ALWAYS);
+                Button practiceBtn = new Button("Start Interactive Practice →");
+                practiceBtn.getStyleClass().add("btn-primary");
+                UiAnimations.addPressScale(practiceBtn);
+                practiceBtn.setOnAction(e -> InteractivePracticeDialog.show(ctx, rec));
+                topicHeader.getChildren().addAll(header, hSp, practiceBtn);
+                topicBox.getChildren().add(topicHeader);
 
                 int idx = 1;
                 for (Question pq : rec.getPracticeQuestions()) {

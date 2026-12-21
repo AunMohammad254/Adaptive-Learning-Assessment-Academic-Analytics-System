@@ -229,7 +229,7 @@ class AssessmentAndAnalyticsServicesTest {
         assertFalse(report.getHardestQuestions().isEmpty());
         assertTrue(report.getHardestQuestions().size() <= 3);
 
-        // FR-17: CSV Export
+        // FR-17: CSV Export + Teacher aggregated pass-rate query
         Path csvPath = tempDir.resolve("export.csv");
         analyticsService.exportQuizResultsToCsv(teacher, quizId, csvPath);
         String csv = Files.readString(csvPath);
@@ -237,5 +237,38 @@ class AssessmentAndAnalyticsServicesTest {
         assertTrue(csv.contains("Student Two"));
         assertTrue(csv.contains("PASS"));
         assertTrue(csv.contains("FAIL"));
+
+        Map<Long, Double> teacherRates = analyticsService.getTeacherQuizPassRates(teacher);
+        assertEquals(50.0, teacherRates.get(quizId));
+    }
+
+    @Test
+    void bulkCsvImportAndDraftAnswerAutoSaveWorkCleanly() throws Exception {
+        Path importCsv = tempDir.resolve("questions.csv");
+        Files.writeString(importCsv, """
+                Type,Topic,Difficulty,Marks,Text,OptionsOrCorrect,CorrectIndex
+                MCQ,Encapsulation,EASY,2,"Which modifier hides fields?",public|private|protected,1
+                TRUE_FALSE,Inheritance,MEDIUM,1,"Java supports single class inheritance.",true,
+                """);
+
+        int imported = questionBankService.importQuestionsFromCsv(teacher, course.getId(), importCsv);
+        assertEquals(2, imported);
+
+        List<Question> bank = questionBankService.searchQuestions(teacher, course.getId(), null, null, null, null);
+        assertEquals(2, bank.size());
+
+        LocalDateTime now = LocalDateTime.now();
+        Quiz quiz = new Quiz(null, course.getId(), "AutoSave Quiz", 10, now.minusMinutes(5), now.plusHours(1), QuizStatus.DRAFT);
+        quiz.setQuestions(bank);
+        quiz = quizService.saveDraftQuiz(teacher, quiz);
+        quiz = quizService.publishQuiz(teacher, quiz.getId());
+
+        Attempt att = attemptService.startAttempt(student1, quiz.getId(), now);
+        Question firstQ = bank.get(0);
+        attemptService.saveDraftAnswer(student1, att.getId(), firstQ.getId(), firstQ.getMarks(), "1");
+
+        Attempt reloaded = attemptService.getAttemptDetails(student1, att.getId());
+        assertEquals(1, reloaded.getAnswers().size());
+        assertEquals("1", reloaded.getAnswers().get(0).getStudentAnswer());
     }
 }

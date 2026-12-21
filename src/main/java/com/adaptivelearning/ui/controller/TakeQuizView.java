@@ -213,7 +213,9 @@ public class TakeQuizView extends BorderPane {
                     rb.setSelected(true);
                 }
                 rb.setOnAction(e -> {
-                    answers.put(q.getId(), String.valueOf(optIdx));
+                    String val = String.valueOf(optIdx);
+                    answers.put(q.getId(), val);
+                    persistDraftAnswer(q, val);
                     refreshNavigatorPills();
                 });
                 optionsBox.getChildren().add(rb);
@@ -232,10 +234,12 @@ public class TakeQuizView extends BorderPane {
             if ("false".equalsIgnoreCase(savedAnswer)) falseBtn.setSelected(true);
             trueBtn.setOnAction(e -> {
                 answers.put(q.getId(), "true");
+                persistDraftAnswer(q, "true");
                 refreshNavigatorPills();
             });
             falseBtn.setOnAction(e -> {
                 answers.put(q.getId(), "false");
+                persistDraftAnswer(q, "false");
                 refreshNavigatorPills();
             });
             questionHost.getChildren().add(new VBox(10, trueBtn, falseBtn));
@@ -250,6 +254,11 @@ public class TakeQuizView extends BorderPane {
             area.textProperty().addListener((o, ov, nv) -> {
                 answers.put(q.getId(), nv);
                 refreshNavigatorPills();
+            });
+            area.focusedProperty().addListener((o, wasFocused, isFocused) -> {
+                if (wasFocused && !isFocused) {
+                    persistDraftAnswer(q, area.getText());
+                }
             });
             questionHost.getChildren().addAll(saHint, area);
         }
@@ -308,6 +317,16 @@ public class TakeQuizView extends BorderPane {
 
     private long countAnswered() {
         return answers.values().stream().filter(v -> v != null && !v.isBlank()).count();
+    }
+
+    private void persistDraftAnswer(Question q, String response) {
+        if (submitted || activeAttempt == null) return;
+        try {
+            ctx.getQuizAttemptService().saveDraftAnswer(
+                    ctx.getCurrentUser(), activeAttempt.getId(), q.getId(), q.getMarks(), response);
+        } catch (Exception ignored) {
+            // Non-blocking crash-recovery save; final submit still saves everything
+        }
     }
 
     public void stopTimer() {

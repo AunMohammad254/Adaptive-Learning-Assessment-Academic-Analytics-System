@@ -11,6 +11,12 @@ import com.adaptivelearning.model.question.TrueFalseQuestion;
 import com.adaptivelearning.repository.QuestionRepository;
 import com.adaptivelearning.util.ValidationUtil;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -86,6 +92,100 @@ public class QuestionBankService {
     public List<String> getDistinctTopics(User actor, Long courseId) {
         RoleGuard.requireRole(actor, Role.TEACHER, Role.ADMIN);
         return questionRepository.findDistinctTopics(courseId);
+    }
+
+    /**
+     * Bulk-imports MCQ and True/False questions from a CSV file into a teacher's course.
+     * Expected columns: Type,Topic,Difficulty,Marks,Text,OptionsOrCorrect,CorrectIndex
+     *   - MCQ row: MCQ,Inheritance,MEDIUM,2,Which keyword?,static|final|abstract,1
+     *   - TRUE_FALSE row: TRUE_FALSE,Abstraction,EASY,1,Abstract classes hold state.,true,
+     */
+    public int importQuestionsFromCsv(User actor, Long courseId, Path csvFile) {
+        RoleGuard.requireRole(actor, Role.TEACHER);
+        Course course = courseService.getCourseOrThrow(courseId);
+        courseService.verifyTeacherOwnsCourse(actor, course);
+
+        List<String> lines;
+        try {
+            lines = Files.readAllLines(csvFile, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            throw new BusinessRuleException("CSV", "Could not read CSV file: " + e.getMessage());
+        }
+
+        int imported = 0;
+        int lineNum = 0;
+        for (String line : lines) {
+            lineNum++;
+            String trimmed = line.trim();
+            if (trimmed.isEmpty()) continue;
+            if (lineNum == 1 && trimmed.toLowerCase().startsWith("type,")) continue;
+
+            List<String> cols = parseCsvLine(trimmed);
+            if (cols.size() < 6) {
+                throw new ValidationException("csv", "Line " + lineNum + ": expected at least 6 CSV columns.");
+            }
+            QuestionType type;
+            Difficulty diff;
+            double marks;
+            try {
+                type = QuestionType.valueOf(cols.get(0).trim().toUpperCase());
+                diff = Difficulty.valueOf(cols.get(2).trim().toUpperCase());
+                marks = Double.parseDouble(cols.get(3).trim());
+            } catch (IllegalArgumentException ex) {
+                throw new ValidationException("csv", "Line " + lineNum + ": invalid Type, Difficulty, or Marks.");
+            }
+            String topic = cols.get(1).trim();
+            String text = cols.get(4).trim();
+            String optOrAns = cols.get(5).trim();
+
+            Question q;
+            if (type == QuestionType.MCQ) {
+                List<String> options = Arrays.stream(optOrAns.split("\\|"))
+                        .map(String::trim).filter(s -> !s.isEmpty()).toList();
+                int correctIdx = cols.size() >= 7 && !cols.get(6).isBlank() ? Integer.parseInt(cols.get(6).trim()) : -1;
+                q = new MCQQuestion(null, courseId, text, topic, diff, marks, options, correctIdx);
+            } else if (type == QuestionType.TRUE_FALSE) {
+                Boolean ans = "true".equalsIgnoreCase(optOrAns) ? Boolean.TRUE
+                        : ("false".equalsIgnoreCase(optOrAns) ? Boolean.FALSE : null);
+                q = new TrueFalseQuestion(null, courseId, text, topic, diff, marks, ans);
+            } else {
+                throw new ValidationException("csv", "Line " + lineNum + ": CSV import supports MCQ and TRUE_FALSE types.");
+            }
+
+            validateQuestion(q);
+            questionRepository.save(q);
+            imported++;
+        }
+
+        if (imported > 0) {
+            activityLogService.record(actor, "IMPORT_QUESTIONS",
+                    "Imported " + imported + " questions into " + course.getCode() + " from CSV");
+        }
+        return imported;
+    }
+
+    private List<String> parseCsvLine(String line) {
+        List<String> result = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        boolean inQuotes = false;
+        for (int i = 0; i < line.length(); i++) {
+            char ch = line.charAt(i);
+            if (ch == '"') {
+                if (inQuotes && i + 1 < line.length() && line.charAt(i + 1) == '"') {
+                    current.append('"');
+                    i++;
+                } else {
+                    inQuotes = !inQuotes;
+                }
+            } else if (ch == ',' && !inQuotes) {
+                result.add(current.toString());
+                current.setLength(0);
+            } else {
+                current.append(ch);
+            }
+        }
+        result.add(current.toString());
+        return result;
     }
 
     public void validateQuestion(Question question) {

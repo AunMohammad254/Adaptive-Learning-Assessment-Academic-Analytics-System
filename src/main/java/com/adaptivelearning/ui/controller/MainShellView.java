@@ -7,6 +7,7 @@ import com.adaptivelearning.model.Role;
 import com.adaptivelearning.model.User;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.HelpShortcutsDialog;
 import com.adaptivelearning.ui.UiAnimations;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -59,10 +60,13 @@ public class MainShellView extends BorderPane {
 
         navigate("dashboard");
 
-        // Global Ctrl+D shortcut to toggle Light/Dark mode
+        // Global shortcuts: Ctrl+D toggles Light/Dark mode; F1 opens Quick Guide
         addEventFilter(KeyEvent.KEY_PRESSED, e -> {
             if (e.isControlDown() && e.getCode() == KeyCode.D) {
                 toggleThemeAction();
+                e.consume();
+            } else if (e.getCode() == KeyCode.F1) {
+                HelpShortcutsDialog.show(ctx);
                 e.consume();
             }
         });
@@ -229,7 +233,14 @@ public class MainShellView extends BorderPane {
         userPill.setOnMouseClicked(e -> openChangePasswordDialog());
         UiAnimations.addHoverLift(userPill);
 
-        topbar.getChildren().addAll(titles, spacer, themeToggleBtn, userPill);
+        Button helpBtn = new Button("?");
+        helpBtn.getStyleClass().add("btn-secondary");
+        helpBtn.setStyle("-fx-background-radius: 18; -fx-border-radius: 18; -fx-min-width: 34; -fx-min-height: 34; -fx-font-weight: bold;");
+        helpBtn.setTooltip(new Tooltip("Quick Guide & Keyboard Shortcuts (F1)"));
+        UiAnimations.addPressScale(helpBtn);
+        helpBtn.setOnAction(e -> HelpShortcutsDialog.show(ctx));
+
+        topbar.getChildren().addAll(titles, spacer, helpBtn, themeToggleBtn, userPill);
         return topbar;
     }
 

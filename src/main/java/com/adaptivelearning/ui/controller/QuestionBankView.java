@@ -17,7 +17,9 @@ import javafx.collections.FXCollections;
 import javafx.geometry.Pos;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
+import javafx.stage.FileChooser;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -114,11 +116,18 @@ public class QuestionBankView extends HBox {
         diffFilter.setValue("All Difficulties");
         diffFilter.setOnAction(e -> refreshTable());
 
+        Button importBtn = new Button("⬆ Import CSV");
+        importBtn.getStyleClass().add("btn-secondary");
+        UiAnimations.addPressScale(importBtn);
+        importBtn.setTooltip(new Tooltip("Format: Type,Topic,Difficulty,Marks,Text,OptionsOrCorrect,CorrectIndex"));
+        importBtn.setOnAction(e -> importCsvQuestions());
+
         Button newBtn = new Button("+ Add Question");
         newBtn.getStyleClass().add("btn-primary");
+        UiAnimations.addPressScale(newBtn);
         newBtn.setOnAction(e -> clearForm());
 
-        HBox filterRow1 = new HBox(8, searchField, courseFilter, newBtn);
+        HBox filterRow1 = new HBox(8, searchField, courseFilter, importBtn, newBtn);
         filterRow1.setAlignment(Pos.CENTER_LEFT);
         HBox filterRow2 = new HBox(8, typeFilter, topicFilter, diffFilter);
         filterRow2.setAlignment(Pos.CENTER_LEFT);
@@ -431,6 +440,28 @@ public class QuestionBankView extends HBox {
             showFormError(sb.toString());
         } catch (AppException ex) {
             showFormError(ex.getMessage());
+        }
+    }
+
+    private void importCsvQuestions() {
+        Course course = courseFilter.getValue();
+        if (course == null) {
+            DialogUtil.showInfo("Select Course", "Please select a course before importing CSV questions.");
+            return;
+        }
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Import Questions from CSV (MCQ / TRUE_FALSE)");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV Files (*.csv)", "*.csv"));
+        File file = chooser.showOpenDialog(ctx.getPrimaryStage());
+        if (file == null) return;
+        try {
+            int count = ctx.getQuestionBankService().importQuestionsFromCsv(
+                    ctx.getCurrentUser(), course.getId(), file.toPath());
+            showBanner("Imported " + count + " questions into " + course.getCode() + ".", true);
+            refreshTopics();
+            refreshTable();
+        } catch (AppException ex) {
+            showBanner(ex.getMessage(), false);
         }
     }
 

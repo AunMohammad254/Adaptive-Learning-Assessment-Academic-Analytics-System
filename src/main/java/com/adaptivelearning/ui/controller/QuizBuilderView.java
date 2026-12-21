@@ -8,6 +8,7 @@ import com.adaptivelearning.model.QuizStatus;
 import com.adaptivelearning.model.question.Question;
 import com.adaptivelearning.ui.AppContext;
 import com.adaptivelearning.ui.DialogUtil;
+import com.adaptivelearning.ui.QuizPreviewDialog;
 import com.adaptivelearning.ui.StatusBadgeCell;
 import com.adaptivelearning.ui.UiAnimations;
 import com.adaptivelearning.util.ValidationUtil;
@@ -175,7 +176,23 @@ public class QuizBuilderView extends HBox {
         publishBtn.getStyleClass().add("btn-success");
         publishBtn.setOnAction(e -> publishQuiz());
 
-        HBox actions = new HBox(10, saveBtn, publishBtn);
+        Button previewBtn = new Button("Preview as Student");
+        previewBtn.getStyleClass().add("btn-secondary");
+        UiAnimations.addPressScale(previewBtn);
+        previewBtn.setOnAction(e -> {
+            hideFormError();
+            try {
+                Quiz preview = editingQuiz != null && editingQuiz.getStatus() != QuizStatus.DRAFT
+                        ? editingQuiz
+                        : buildQuizFromForm();
+                QuizPreviewDialog.show(ctx, preview);
+            } catch (ValidationException ex) {
+                highlightValidationFields(ex);
+                showFormError(String.join("\n", ex.getFieldErrors().values()));
+            }
+        });
+
+        HBox actions = new HBox(10, saveBtn, publishBtn, previewBtn);
 
         card.getChildren().addAll(
                 topRow,

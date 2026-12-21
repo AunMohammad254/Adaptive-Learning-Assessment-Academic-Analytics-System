@@ -81,6 +81,22 @@ public class QuizAttemptService {
         return attemptRepository.save(attempt);
     }
 
+    /**
+     * Persists a student's in-progress answer immediately to SQLite for crash-safe auto-save.
+     */
+    public void saveDraftAnswer(User student, Long attemptId, Long questionId, double maxMarks, String rawResponse) {
+        RoleGuard.requireRole(student, Role.STUDENT);
+        Attempt attempt = attemptRepository.findById(attemptId)
+                .orElseThrow(() -> new EntityNotFoundException("Attempt #" + attemptId + " was not found."));
+        if (!attempt.getStudentId().equals(student.getId()) || attempt.getStatus() != AttemptStatus.IN_PROGRESS) {
+            return;
+        }
+        answerRepository.save(new Answer(
+                null, attemptId, questionId, rawResponse != null ? rawResponse : "",
+                null, maxMarks, AnswerStatus.PENDING_AUTO, null
+        ));
+    }
+
     public Attempt submitAttempt(User student, Long attemptId, Map<Long, String> submittedAnswers, LocalDateTime submitTime) {
         RoleGuard.requireRole(student, Role.STUDENT);
         Attempt attempt = attemptRepository.findById(attemptId)
