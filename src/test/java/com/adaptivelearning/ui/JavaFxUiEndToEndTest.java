@@ -13,6 +13,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -105,6 +106,7 @@ class JavaFxUiEndToEndTest {
             // Launch TakeQuizView on an open unattempted quiz and cleanly stop timer
             List<Quiz> available = ctx.getQuizAttemptService().listAvailableQuizzesForStudent(student);
             Quiz openUnattempted = available.stream()
+                    .filter(q -> q.isOpenAt(LocalDateTime.now()))
                     .filter(q -> ctx.getQuizAttemptService().findStudentAttemptForQuiz(student, q.getId()).isEmpty())
                     .findFirst().orElseThrow();
             TakeQuizView takeView = new TakeQuizView(ctx, studentShell, openUnattempted);
