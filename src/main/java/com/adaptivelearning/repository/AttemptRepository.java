@@ -191,6 +191,31 @@ public class AttemptRepository implements Repository<Attempt, Long> {
         void bind(PreparedStatement ps) throws SQLException;
     }
 
+    public Map<Long, Double> findPassRatesByTeacherId(Long teacherId) {
+        String sql = """
+                SELECT a.quiz_id,
+                       100.0 * SUM(CASE WHEN a.max_score > 0 AND (a.total_score / a.max_score) >= 0.5 THEN 1 ELSE 0 END)
+                       / COUNT(*) AS pass_rate
+                FROM attempts a
+                JOIN quizzes q ON q.id = a.quiz_id
+                JOIN courses c ON c.id = q.course_id
+                WHERE c.teacher_id = ? AND a.status = 'GRADED'
+                GROUP BY a.quiz_id
+                """;
+        Map<Long, Double> rates = new LinkedHashMap<>();
+        try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setLong(1, teacherId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    rates.put(rs.getLong("quiz_id"), Math.round(rs.getDouble("pass_rate") * 100.0) / 100.0);
+                }
+            }
+            return rates;
+        } catch (SQLException e) {
+            throw new DatabaseException("Failed to aggregate teacher quiz pass rates: " + e.getMessage(), e);
+        }
+    }
+
     @Override
     public void deleteById(Long id) {
         String sql = "DELETE FROM attempts WHERE id = ?";

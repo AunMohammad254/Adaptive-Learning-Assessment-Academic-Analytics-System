@@ -147,53 +147,26 @@ public class QuestionRepository implements Repository<Question, Long> {
         }
         String placeholders = String.join(",", distinctIds.stream().map(id -> "?").toList());
         String sql = "SELECT * FROM questions WHERE id IN (" + placeholders + ")";
-        Map<Long, Question> result = new LinkedHashMap<>();
-        try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        List<Question> loaded = queryBatched(sql, ps -> {
             for (int i = 0; i < distinctIds.size(); i++) {
                 ps.setLong(i + 1, distinctIds.get(i));
             }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Question q = hydrateQuestion(conn, rs);
-                    result.put(q.getId(), q);
-                }
-            }
-            return result;
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to batch-load questions: " + e.getMessage(), e);
+        });
+        Map<Long, Question> result = new LinkedHashMap<>();
+        for (Question q : loaded) {
+            result.put(q.getId(), q);
         }
+        return result;
     }
 
     @Override
     public List<Question> findAll() {
-        String sql = "SELECT * FROM questions WHERE archived = 0 ORDER BY id DESC";
-        List<Question> list = new ArrayList<>();
-        try (Connection conn = db.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(hydrateQuestion(conn, rs));
-            }
-            return list;
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to list questions: " + e.getMessage(), e);
-        }
+        return queryBatched("SELECT * FROM questions WHERE archived = 0 ORDER BY id DESC", ps -> {});
     }
 
     public List<Question> findByCourseId(Long courseId) {
-        String sql = "SELECT * FROM questions WHERE course_id = ? AND archived = 0 ORDER BY id DESC";
-        List<Question> list = new ArrayList<>();
-        try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setLong(1, courseId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(hydrateQuestion(conn, rs));
-                }
-            }
-            return list;
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to list questions for course #" + courseId + ": " + e.getMessage(), e);
-        }
+        return queryBatched("SELECT * FROM questions WHERE course_id = ? AND archived = 0 ORDER BY id DESC",
+                ps -> ps.setLong(1, courseId));
     }
 
     public List<Question> search(Long courseId, String searchText, QuestionType type, String topic, Difficulty difficulty) {
@@ -223,20 +196,11 @@ public class QuestionRepository implements Repository<Question, Long> {
         }
         sql.append(" ORDER BY id DESC");
 
-        List<Question> list = new ArrayList<>();
-        try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+        return queryBatched(sql.toString(), ps -> {
             for (int i = 0; i < params.size(); i++) {
                 ps.setObject(i + 1, params.get(i));
             }
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    list.add(hydrateQuestion(conn, rs));
-                }
-            }
-            return list;
-        } catch (SQLException e) {
-            throw new DatabaseException("Failed to search questions: " + e.getMessage(), e);
-        }
+        });
     }
 
     public List<Question> findPracticeQuestionsForTopic(List<Long> courseIds, String topic, int limit) {
@@ -246,23 +210,116 @@ public class QuestionRepository implements Repository<Question, Long> {
         String placeholders = String.join(",", courseIds.stream().map(id -> "?").toList());
         String sql = "SELECT * FROM questions WHERE archived = 0 AND course_id IN (" + placeholders + ") " +
                 "AND LOWER(topic) = LOWER(?) ORDER BY CASE difficulty WHEN 'EASY' THEN 1 WHEN 'MEDIUM' THEN 2 ELSE 3 END, id LIMIT ?";
-        List<Question> list = new ArrayList<>();
-        try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+        return queryBatched(sql, ps -> {
             int idx = 1;
             for (Long cid : courseIds) {
                 ps.setLong(idx++, cid);
             }
             ps.setString(idx++, topic);
             ps.setInt(idx, limit);
+        });
+    }
+
+    private List<Question> queryBatched(String sql, StatementBinder binder) {
+        List<Question> list = new ArrayList<>();
+        List<Long> mcqIds = new ArrayList<>();
+        List<Long> saIds = new ArrayList<>();
+        Map<Long, MCQQuestion> mcqById = new HashMap<>();
+        Map<Long, ShortAnswerQuestion> saById = new HashMap<>();
+
+        try (Connection conn = db.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+            binder.bind(ps);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    list.add(hydrateQuestion(conn, rs));
+                    Long id = rs.getLong("id");
+                    Long courseId = rs.getLong("course_id");
+                    QuestionType type = QuestionType.valueOf(rs.getString("type"));
+                    String text = rs.getString("text");
+                    String topic = rs.getString("topic");
+                    Difficulty difficulty = Difficulty.valueOf(rs.getString("difficulty"));
+                    double marks = rs.getDouble("marks");
+                    boolean archived = rs.getInt("archived") == 1;
+
+                    Question q = switch (type) {
+                        case MCQ -> {
+                            MCQQuestion mcq = new MCQQuestion(id, courseId, text, topic, difficulty, marks, List.of(), -1);
+                            mcqIds.add(id);
+                            mcqById.put(id, mcq);
+                            yield mcq;
+                        }
+                        case TRUE_FALSE -> {
+                            int rawBool = rs.getInt("correct_bool");
+                            Boolean correct = rs.wasNull() ? null : (rawBool == 1);
+                            yield new TrueFalseQuestion(id, courseId, text, topic, difficulty, marks, correct);
+                        }
+                        case SHORT_ANSWER -> {
+                            ShortAnswerQuestion sa = new ShortAnswerQuestion(id, courseId, text, topic, difficulty, marks, new Rubric());
+                            saIds.add(id);
+                            saById.put(id, sa);
+                            yield sa;
+                        }
+                    };
+                    q.setArchived(archived);
+                    list.add(q);
                 }
             }
+
+            // Batch-load MCQ options in 1 query (eliminates N+1)
+            if (!mcqIds.isEmpty()) {
+                String ph = String.join(",", mcqIds.stream().map(i -> "?").toList());
+                String optSql = "SELECT question_id, option_text, is_correct FROM mcq_options " +
+                        "WHERE question_id IN (" + ph + ") ORDER BY question_id, option_order";
+                Map<Long, List<String>> optsMap = new HashMap<>();
+                Map<Long, Integer> correctMap = new HashMap<>();
+                try (PreparedStatement ops = conn.prepareStatement(optSql)) {
+                    for (int i = 0; i < mcqIds.size(); i++) ops.setLong(i + 1, mcqIds.get(i));
+                    try (ResultSet ors = ops.executeQuery()) {
+                        while (ors.next()) {
+                            Long qid = ors.getLong("question_id");
+                            List<String> opts = optsMap.computeIfAbsent(qid, k -> new ArrayList<>());
+                            if (ors.getInt("is_correct") == 1) {
+                                correctMap.put(qid, opts.size());
+                            }
+                            opts.add(ors.getString("option_text"));
+                        }
+                    }
+                }
+                for (Map.Entry<Long, MCQQuestion> e : mcqById.entrySet()) {
+                    e.getValue().setOptions(optsMap.getOrDefault(e.getKey(), List.of()));
+                    e.getValue().setCorrectOptionIndex(correctMap.getOrDefault(e.getKey(), -1));
+                }
+            }
+
+            // Batch-load Short Answer rubrics in 1 query (eliminates N+1)
+            if (!saIds.isEmpty()) {
+                String ph = String.join(",", saIds.stream().map(i -> "?").toList());
+                String rubSql = "SELECT id, question_id, description, max_marks FROM rubric_criteria " +
+                        "WHERE question_id IN (" + ph + ") ORDER BY question_id, criterion_order";
+                Map<Long, List<RubricCriterion>> critMap = new HashMap<>();
+                try (PreparedStatement rps = conn.prepareStatement(rubSql)) {
+                    for (int i = 0; i < saIds.size(); i++) rps.setLong(i + 1, saIds.get(i));
+                    try (ResultSet rrs = rps.executeQuery()) {
+                        while (rrs.next()) {
+                            Long qid = rrs.getLong("question_id");
+                            critMap.computeIfAbsent(qid, k -> new ArrayList<>())
+                                    .add(new RubricCriterion(rrs.getLong("id"), rrs.getString("description"), rrs.getDouble("max_marks")));
+                        }
+                    }
+                }
+                for (Map.Entry<Long, ShortAnswerQuestion> e : saById.entrySet()) {
+                    e.getValue().setRubric(new Rubric(critMap.getOrDefault(e.getKey(), List.of())));
+                }
+            }
+
             return list;
         } catch (SQLException e) {
-            throw new DatabaseException("Failed to load practice questions: " + e.getMessage(), e);
+            throw new DatabaseException("Failed to load questions: " + e.getMessage(), e);
         }
+    }
+
+    @FunctionalInterface
+    private interface StatementBinder {
+        void bind(PreparedStatement ps) throws SQLException;
     }
 
     public boolean isUsedInPublishedQuiz(Long questionId) {

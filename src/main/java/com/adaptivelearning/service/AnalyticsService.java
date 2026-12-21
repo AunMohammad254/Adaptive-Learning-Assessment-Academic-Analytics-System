@@ -170,6 +170,11 @@ public class AnalyticsService {
         CsvExporter.exportToFile(report, targetFile);
     }
 
+    public Map<Long, Double> getTeacherQuizPassRates(User teacher) {
+        RoleGuard.requireRole(teacher, Role.TEACHER);
+        return attemptRepository.findPassRatesByTeacherId(teacher.getId());
+    }
+
     public Map<Long, Question> getQuestionsByIds(Collection<Long> ids) {
         return questionRepository.findByIds(ids);
     }
