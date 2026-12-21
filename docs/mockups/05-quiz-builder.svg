@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1200" height="740" fill="#F0F7FB" rx="12"/>
+  <rect width="230" height="740" fill="#071026" rx="12"/>
+  <rect x="210" width="20" height="740" fill="#071026"/>
+  <text x="32" y="48" fill="#FFFFFF" font-size="16" font-weight="700">Eduva LMS · Teacher</text>
+  <text x="32" y="106" fill="#91AECA" font-size="13">📊  Dashboard</text>
+  <text x="32" y="146" fill="#91AECA" font-size="13">📚  My Courses</text>
+  <text x="32" y="186" fill="#91AECA" font-size="13">🗂  Question Bank</text>
+  <rect x="14" y="208" width="202" height="38" rx="8" fill="#2A56BD"/>
+  <text x="32" y="232" fill="#FFFFFF" font-size="13" font-weight="600">📝  Quiz Builder</text>
+  <text x="32" y="276" fill="#91AECA" font-size="13">✍  Rubric Marking</text>
+  <text x="32" y="316" fill="#91AECA" font-size="13">📈  Reports &amp; CSV</text>
+
+  <!-- Header -->
+  <rect x="230" y="0" width="970" height="68" fill="#FFFFFF"/>
+  <text x="260" y="34" fill="#071026" font-size="20" font-weight="700">Quiz Builder &amp; Publishing</text>
+  <text x="260" y="54" fill="#64748B" font-size="12">FR-08, FR-09, BR-04 (1–180m, ≥1 Q), BR-05 (close &gt; open), FR-18 publish confirmation</text>
+
+  <!-- Left: Existing Quizzes List -->
+  <rect x="260" y="92" width="330" height="620" rx="12" fill="#FFFFFF"/>
+  <text x="280" y="124" fill="#071026" font-size="15" font-weight="700">Course Quizzes</text>
+  <rect x="480" y="104" width="92" height="30" rx="7" fill="#2A56BD"/>
+  <text x="526" y="124" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="600">+ New Quiz</text>
+
+  <rect x="280" y="148" width="290" height="74" rx="10" fill="#EBF3FD" stroke="#2A56BD"/>
+  <text x="296" y="172" fill="#071026" font-size="13" font-weight="700">Midterm OOP Assessment</text>
+  <text x="296" y="192" fill="#64748B" font-size="11">3 Questions · 9 Marks · 30 min</text>
+  <rect x="296" y="200" width="54" height="16" rx="8" fill="#FEF3C7"/>
+  <text x="323" y="212" text-anchor="middle" fill="#B45309" font-size="9" font-weight="700">DRAFT</text>
+
+  <rect x="280" y="234" width="290" height="74" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="296" y="258" fill="#071026" font-size="13" font-weight="600">OOP Fundamentals Quiz 1</text>
+  <text x="296" y="278" fill="#64748B" font-size="11">5 Questions · 20 Marks · 20 min</text>
+  <rect x="296" y="286" width="76" height="16" rx="8" fill="#DCFCE7"/>
+  <text x="334" y="298" text-anchor="middle" fill="#15803D" font-size="9" font-weight="700">PUBLISHED 🔒</text>
+
+  <!-- Right: Quiz Editor -->
+  <rect x="610" y="92" width="562" height="620" rx="12" fill="#FFFFFF"/>
+  <text x="632" y="124" fill="#071026" font-size="15" font-weight="700">Edit Draft Quiz</text>
+  <rect x="978" y="102" width="172" height="34" rx="8" fill="#EBF3FD"/>
+  <text x="1064" y="124" text-anchor="middle" fill="#2A56BD" font-size="13" font-weight="700">Total Marks: 9 (Auto)</text>
+
+  <text x="632" y="160" fill="#424A4D" font-size="12" font-weight="600">Quiz Title</text>
+  <rect x="632" y="168" width="330" height="36" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="646" y="191" fill="#071026" font-size="12">Midterm OOP Assessment</text>
+
+  <text x="980" y="160" fill="#424A4D" font-size="12" font-weight="600">Time Limit (1–180 min)</text>
+  <rect x="980" y="168" width="170" height="36" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="994" y="191" fill="#071026" font-size="12">30</text>
+
+  <text x="632" y="228" fill="#424A4D" font-size="12" font-weight="600">Open Date/Time</text>
+  <rect x="632" y="236" width="250" height="36" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="646" y="259" fill="#071026" font-size="12">2026-12-20 09:00</text>
+
+  <text x="900" y="228" fill="#424A4D" font-size="12" font-weight="600">Close Date/Time (BR-05)</text>
+  <rect x="900" y="236" width="250" height="36" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="914" y="259" fill="#071026" font-size="12">2026-12-30 23:59</text>
+
+  <!-- Dual list picker -->
+  <text x="632" y="302" fill="#071026" font-size="13" font-weight="700">Select Questions from Course Bank</text>
+  <rect x="632" y="314" width="248" height="280" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="646" y="336" fill="#64748B" font-size="11" font-weight="700">AVAILABLE IN BANK</text>
+  <text x="646" y="366" fill="#071026" font-size="11">☐ [MCQ·2pt] Interfaces vs Abstract</text>
+  <text x="646" y="394" fill="#071026" font-size="11">☐ [T/F·1pt] Final classes cannot...</text>
+  <text x="646" y="422" fill="#071026" font-size="11">☐ [Short·4pt] Composition example</text>
+
+  <rect x="902" y="314" width="248" height="280" rx="8" fill="#F0F7FB" stroke="#73B1E4"/>
+  <text x="916" y="336" fill="#2A56BD" font-size="11" font-weight="700">SELECTED FOR QUIZ (9 PTS)</text>
+  <text x="916" y="366" fill="#071026" font-size="11">✓ [MCQ·2pt] Keyword final?</text>
+  <text x="916" y="394" fill="#071026" font-size="11">✓ [T/F·2pt] Abstract state?</text>
+  <text x="916" y="422" fill="#071026" font-size="11">✓ [Short·5pt] Runtime poly...</text>
+
+  <rect x="632" y="618" width="150" height="42" rx="8" fill="#F1F5F9" stroke="#CBD5E1"/>
+  <text x="707" y="644" text-anchor="middle" fill="#071026" font-size="13" font-weight="600">Save Draft</text>
+
+  <rect x="798" y="618" width="180" height="42" rx="8" fill="#16A34A"/>
+  <text x="888" y="644" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="700">Publish Quiz (FR-18)</text>
+  <text x="632" y="684" fill="#64748B" font-size="11">Note: Once published, quiz questions are locked and cannot be modified (FR-09).</text>
+</svg>

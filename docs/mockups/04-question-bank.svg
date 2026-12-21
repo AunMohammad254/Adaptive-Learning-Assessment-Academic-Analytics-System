@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1200" height="760" fill="#F0F7FB" rx="12"/>
+  <rect width="230" height="760" fill="#071026" rx="12"/>
+  <rect x="210" width="20" height="760" fill="#071026"/>
+  <text x="32" y="48" fill="#FFFFFF" font-size="16" font-weight="700">Eduva LMS · Teacher</text>
+  <text x="32" y="106" fill="#91AECA" font-size="13">📊  Dashboard</text>
+  <text x="32" y="146" fill="#91AECA" font-size="13">📚  My Courses</text>
+  <rect x="14" y="168" width="202" height="38" rx="8" fill="#2A56BD"/>
+  <text x="32" y="192" fill="#FFFFFF" font-size="13" font-weight="600">🗂  Question Bank</text>
+  <text x="32" y="236" fill="#91AECA" font-size="13">📝  Quiz Builder</text>
+  <text x="32" y="276" fill="#91AECA" font-size="13">✍  Rubric Marking</text>
+  <text x="32" y="316" fill="#91AECA" font-size="13">📈  Reports &amp; CSV</text>
+
+  <!-- Header -->
+  <rect x="230" y="0" width="970" height="68" fill="#FFFFFF"/>
+  <text x="260" y="34" fill="#071026" font-size="20" font-weight="700">Question Bank</text>
+  <text x="260" y="54" fill="#64748B" font-size="12">FR-05, FR-06, FR-07, BR-01..03, BR-09 · Search, filter, sort &amp; dynamic type editor</text>
+
+  <!-- Filter Bar -->
+  <rect x="260" y="88" width="912" height="58" rx="10" fill="#FFFFFF"/>
+  <rect x="276" y="100" width="230" height="34" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="290" y="122" fill="#64748B" font-size="12">🔍 Search question text...</text>
+  <rect x="518" y="100" width="145" height="34" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="530" y="122" fill="#071026" font-size="12">Course: CS201 ▾</text>
+  <rect x="675" y="100" width="120" height="34" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="687" y="122" fill="#071026" font-size="12">Type: All ▾</text>
+  <rect x="807" y="100" width="130" height="34" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="819" y="122" fill="#071026" font-size="12">Topic: All ▾</text>
+  <rect x="949" y="100" width="110" height="34" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="961" y="122" fill="#071026" font-size="12">Diff: Hard ▾</text>
+  <rect x="1070" y="100" width="88" height="34" rx="7" fill="#2A56BD"/>
+  <text x="1114" y="122" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="600">+ Add</text>
+
+  <!-- Left: Sortable Table -->
+  <rect x="260" y="164" width="520" height="568" rx="12" fill="#FFFFFF"/>
+  <rect x="276" y="180" width="488" height="32" rx="6" fill="#F0F7FB"/>
+  <text x="288" y="201" fill="#424A4D" font-size="11" font-weight="700">QUESTION TEXT ▲</text>
+  <text x="504" y="201" fill="#424A4D" font-size="11" font-weight="700">TYPE</text>
+  <text x="572" y="201" fill="#424A4D" font-size="11" font-weight="700">TOPIC</text>
+  <text x="656" y="201" fill="#424A4D" font-size="11" font-weight="700">DIFF</text>
+  <text x="720" y="201" fill="#424A4D" font-size="11" font-weight="700">PTS</text>
+
+  <rect x="276" y="218" width="488" height="44" rx="6" fill="#EBF3FD"/>
+  <text x="288" y="245" fill="#071026" font-size="12" font-weight="600">Which keyword prevents overriding?</text>
+  <text x="504" y="245" fill="#2A56BD" font-size="11" font-weight="700">MCQ</text>
+  <text x="572" y="245" fill="#424A4D" font-size="11">Inheritance</text>
+  <text x="656" y="245" fill="#DC2626" font-size="11" font-weight="600">Hard</text>
+  <text x="724" y="245" fill="#071026" font-size="12">2</text>
+
+  <text x="288" y="294" fill="#071026" font-size="12">Abstract classes can hold state.</text>
+  <text x="504" y="294" fill="#0F766E" font-size="11" font-weight="700">T/F</text>
+  <text x="572" y="294" fill="#424A4D" font-size="11">Abstraction</text>
+  <text x="656" y="294" fill="#16A34A" font-size="11">Easy</text>
+  <text x="724" y="294" fill="#071026" font-size="12">1</text>
+  <line x1="276" y1="312" x2="764" y2="312" stroke="#F1F5F9"/>
+
+  <text x="288" y="344" fill="#071026" font-size="12">Explain runtime polymorphism...</text>
+  <text x="504" y="344" fill="#7C3AED" font-size="11" font-weight="700">SHORT</text>
+  <text x="572" y="344" fill="#424A4D" font-size="11">Polymorph.</text>
+  <text x="656" y="344" fill="#DC2626" font-size="11">Hard</text>
+  <text x="724" y="344" fill="#071026" font-size="12">5</text>
+
+  <!-- BR-09 Notice -->
+  <rect x="276" y="646" width="488" height="68" rx="8" fill="#FFFBEB" stroke="#FCD34D"/>
+  <text x="292" y="670" fill="#92400E" font-size="12" font-weight="700">🔒 BR-09 Protection Active</text>
+  <text x="292" y="692" fill="#78350F" font-size="11">Questions used in published quizzes cannot be deleted; saving edits creates a new copy.</text>
+
+  <!-- Right: Dynamic Question Form -->
+  <rect x="800" y="164" width="372" height="568" rx="12" fill="#FFFFFF"/>
+  <text x="822" y="196" fill="#071026" font-size="15" font-weight="700">Question Editor (Dynamic by Type)</text>
+
+  <text x="822" y="226" fill="#424A4D" font-size="12" font-weight="600">Type · Topic · Difficulty · Marks</text>
+  <rect x="822" y="234" width="328" height="34" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="836" y="256" fill="#071026" font-size="12">MCQ (or True/False · Short Answer) ▾</text>
+
+  <text x="822" y="294" fill="#424A4D" font-size="12" font-weight="600">Question Text</text>
+  <rect x="822" y="302" width="328" height="64" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="836" y="326" fill="#071026" font-size="12">Which Java keyword prevents a method</text>
+  <text x="836" y="344" fill="#071026" font-size="12">from being overridden in a subclass?</text>
+
+  <text x="822" y="394" fill="#424A4D" font-size="12" font-weight="600">MCQ Options (2–6, pick 1 correct — BR-01)</text>
+  <rect x="822" y="404" width="328" height="32" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="836" y="425" fill="#071026" font-size="12">○  static</text>
+  <rect x="822" y="444" width="328" height="32" rx="6" fill="#ECFDF5" stroke="#22C55E"/>
+  <text x="836" y="465" fill="#15803D" font-size="12" font-weight="700">●  final  (Correct)</text>
+  <rect x="822" y="484" width="328" height="32" rx="6" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="836" y="505" fill="#071026" font-size="12">○  abstract</text>
+
+  <!-- Inline Validation Example (FR-06) -->
+  <text x="822" y="544" fill="#DC2626" font-size="11">⚠ Field error example: "Rubric criteria must sum to 5 marks (BR-03)"</text>
+
+  <rect x="822" y="566" width="328" height="72" rx="8" fill="#F0F7FB" stroke="#D0E3F0"/>
+  <text x="836" y="588" fill="#2A56BD" font-size="11" font-weight="700">When Type = Short Answer:</text>
+  <text x="836" y="608" fill="#424A4D" font-size="11">Shows Rubric Criteria rows (Description + Max Marks)</text>
+  <text x="836" y="624" fill="#424A4D" font-size="11">with live sum check against Question Marks (BR-03).</text>
+
+  <rect x="822" y="666" width="156" height="40" rx="8" fill="#2A56BD"/>
+  <text x="900" y="691" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600">Save Question</text>
+  <rect x="992" y="666" width="158" height="40" rx="8" fill="#FEF2F2" stroke="#FCA5A5"/>
+  <text x="1071" y="691" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="600">Delete</text>
+</svg>

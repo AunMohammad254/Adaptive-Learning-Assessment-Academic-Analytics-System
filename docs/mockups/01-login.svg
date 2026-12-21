@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 720" width="1200" height="720" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <linearGradient id="navyGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#071026"/>
+      <stop offset="100%" stop-color="#142C66"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#071026" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <!-- Window Frame -->
+  <rect width="1200" height="720" fill="#F0F7FB" rx="12"/>
+  <rect width="1200" height="36" fill="#071026" rx="12"/>
+  <rect y="20" width="1200" height="16" fill="#071026"/>
+  <circle cx="24" cy="18" r="6" fill="#EF4444"/>
+  <circle cx="44" cy="18" r="6" fill="#F59E0B"/>
+  <circle cx="64" cy="18" r="6" fill="#22C55E"/>
+  <text x="600" y="23" text-anchor="middle" fill="#91AECA" font-size="13" font-weight="600">Adaptive Learning System — Login (FR-01, NFR-05)</text>
+
+  <!-- Left Brand Panel (Eduva Deep Navy) -->
+  <rect x="0" y="36" width="520" height="684" fill="url(#navyGrad)"/>
+  <circle cx="80" cy="600" r="180" fill="#2A56BD" opacity="0.18"/>
+  <circle cx="440" cy="140" r="110" fill="#73B1E4" opacity="0.12"/>
+
+  <!-- Brand Logo -->
+  <rect x="56" y="96" width="52" height="52" rx="12" fill="#2A56BD"/>
+  <text x="82" y="131" text-anchor="middle" fill="#FFFFFF" font-size="26" font-weight="700">AL</text>
+  <text x="124" y="118" fill="#FFFFFF" font-size="22" font-weight="700">Adaptive Learning</text>
+  <text x="124" y="140" fill="#73B1E4" font-size="13">Assessment &amp; Academic Analytics</text>
+
+  <!-- Hero Copy -->
+  <text x="56" y="240" fill="#FFFFFF" font-size="30" font-weight="700">Smarter Assessments,</text>
+  <text x="56" y="278" fill="#73B1E4" font-size="30" font-weight="700">Clearer Progress.</text>
+  <text x="56" y="320" fill="#91AECA" font-size="14">Manage courses, question banks, timed quizzes, rubric</text>
+  <text x="56" y="340" fill="#91AECA" font-size="14">marking, and adaptive weak-topic recommendations in</text>
+  <text x="56" y="360" fill="#91AECA" font-size="14">one unified desktop workspace.</text>
+
+  <!-- Feature Pills -->
+  <rect x="56" y="405" width="400" height="44" rx="8" fill="#FFFFFF" opacity="0.08"/>
+  <circle cx="80" cy="427" r="6" fill="#22C55E"/>
+  <text x="98" y="432" fill="#FFFFFF" font-size="13">Role-based workspaces: Admin, Teacher, Student</text>
+
+  <rect x="56" y="461" width="400" height="44" rx="8" fill="#FFFFFF" opacity="0.08"/>
+  <circle cx="80" cy="483" r="6" fill="#73B1E4"/>
+  <text x="98" y="488" fill="#FFFFFF" font-size="13">Auto-graded MCQ/T-F + Rubric Short-Answer Marking</text>
+
+  <rect x="56" y="517" width="400" height="44" rx="8" fill="#FFFFFF" opacity="0.08"/>
+  <circle cx="80" cy="539" r="6" fill="#F59E0B"/>
+  <text x="98" y="544" fill="#FFFFFF" font-size="13">PBKDF2 Hashed Auth &amp; Local SQLite Persistence</text>
+
+  <!-- Right Login Card -->
+  <rect x="610" y="96" width="500" height="560" rx="16" fill="#FFFFFF" filter="url(#shadow)"/>
+  <text x="654" y="152" fill="#071026" font-size="24" font-weight="700">Welcome back</text>
+  <text x="654" y="176" fill="#64748B" font-size="13">Sign in with your institute credentials to continue.</text>
+
+  <!-- Username Field -->
+  <text x="654" y="220" fill="#071026" font-size="13" font-weight="600">Username</text>
+  <rect x="654" y="230" width="412" height="44" rx="8" fill="#F8FAFC" stroke="#91AECA" stroke-width="1.5"/>
+  <text x="670" y="257" fill="#071026" font-size="14">teacher1</text>
+
+  <!-- Password Field with Inline Error Example -->
+  <text x="654" y="302" fill="#071026" font-size="13" font-weight="600">Password</text>
+  <rect x="654" y="312" width="412" height="44" rx="8" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.5"/>
+  <text x="670" y="339" fill="#071026" font-size="14">••••••••</text>
+  <text x="654" y="374" fill="#DC2626" font-size="12">⚠ Invalid username or password. (Deactivated accounts are blocked)</text>
+
+  <!-- Sign In Button -->
+  <rect x="654" y="398" width="412" height="46" rx="8" fill="#2A56BD"/>
+  <text x="860" y="426" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="700">Sign In</text>
+
+  <!-- Demo Accounts Card -->
+  <rect x="654" y="472" width="412" height="148" rx="10" fill="#F0F7FB" stroke="#D0E3F0" stroke-width="1"/>
+  <text x="672" y="498" fill="#2A56BD" font-size="12" font-weight="700">DEMO ACCOUNTS (AUTO-SEEDED ON FIRST RUN)</text>
+  <text x="672" y="524" fill="#424A4D" font-size="12" font-weight="600">Admin:   </text>
+  <text x="742" y="524" fill="#071026" font-size="12">admin / admin123</text>
+  <text x="672" y="548" fill="#424A4D" font-size="12" font-weight="600">Teacher: </text>
+  <text x="742" y="548" fill="#071026" font-size="12">teacher1 / teacher123</text>
+  <text x="672" y="572" fill="#424A4D" font-size="12" font-weight="600">Student: </text>
+  <text x="742" y="572" fill="#071026" font-size="12">student1 / student123</text>
+  <text x="672" y="602" fill="#64748B" font-size="11">All demo data is fictional (NFR-07). Passwords stored hashed (NFR-05).</text>
+</svg>

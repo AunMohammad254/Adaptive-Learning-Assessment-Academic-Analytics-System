@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 740" width="1200" height="740" font-family="Segoe UI, Arial, sans-serif">
+  <rect width="1200" height="740" fill="#F0F7FB" rx="12"/>
+  <rect width="230" height="740" fill="#071026" rx="12"/>
+  <rect x="210" width="20" height="740" fill="#071026"/>
+  <text x="32" y="48" fill="#FFFFFF" font-size="16" font-weight="700">Eduva LMS · Teacher</text>
+  <text x="32" y="106" fill="#91AECA" font-size="13">📊  Dashboard</text>
+  <text x="32" y="146" fill="#91AECA" font-size="13">📚  My Courses</text>
+  <text x="32" y="186" fill="#91AECA" font-size="13">🗂  Question Bank</text>
+  <text x="32" y="226" fill="#91AECA" font-size="13">📝  Quiz Builder</text>
+  <text x="32" y="266" fill="#91AECA" font-size="13">✍  Rubric Marking</text>
+  <rect x="14" y="288" width="202" height="38" rx="8" fill="#2A56BD"/>
+  <text x="32" y="312" fill="#FFFFFF" font-size="13" font-weight="600">📈  Reports &amp; CSV</text>
+
+  <!-- Header -->
+  <rect x="230" y="0" width="970" height="68" fill="#FFFFFF"/>
+  <text x="260" y="34" fill="#071026" font-size="20" font-weight="700">Class Analytics &amp; CSV Export</text>
+  <text x="260" y="54" fill="#64748B" font-size="12">FR-16 (Avg, Pass Rate ≥50%, High/Low, Top 3 Most-Missed), FR-17 (CSV Export), FR-20 (Activity Log)</text>
+
+  <!-- Quiz Selector + Export CSV -->
+  <rect x="260" y="88" width="912" height="56" rx="10" fill="#FFFFFF"/>
+  <text x="280" y="121" fill="#424A4D" font-size="13" font-weight="600">Quiz:</text>
+  <rect x="324" y="99" width="380" height="34" rx="7" fill="#F8FAFC" stroke="#91AECA"/>
+  <text x="340" y="121" fill="#071026" font-size="13">CS201 · OOP Fundamentals Quiz 1 (20 pts) ▾</text>
+  <rect x="988" y="98" width="166" height="36" rx="8" fill="#16A34A"/>
+  <text x="1071" y="121" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">⬇ Export CSV (FR-17)</text>
+
+  <!-- 4 KPI Cards (FR-16) -->
+  <rect x="260" y="162" width="214" height="92" rx="12" fill="#FFFFFF"/>
+  <text x="280" y="190" fill="#64748B" font-size="11" font-weight="700">AVERAGE SCORE</text>
+  <text x="280" y="232" fill="#2A56BD" font-size="28" font-weight="700">14.8 / 20</text>
+
+  <rect x="492" y="162" width="214" height="92" rx="12" fill="#FFFFFF"/>
+  <text x="512" y="190" fill="#64748B" font-size="11" font-weight="700">PASS RATE (≥ 50%)</text>
+  <text x="512" y="232" fill="#16A34A" font-size="28" font-weight="700">80.0%</text>
+
+  <rect x="724" y="162" width="214" height="92" rx="12" fill="#FFFFFF"/>
+  <text x="744" y="190" fill="#64748B" font-size="11" font-weight="700">HIGHEST SCORE</text>
+  <text x="744" y="232" fill="#071026" font-size="28" font-weight="700">19.0</text>
+
+  <rect x="956" y="162" width="216" height="92" rx="12" fill="#FFFFFF"/>
+  <text x="976" y="190" fill="#64748B" font-size="11" font-weight="700">LOWEST SCORE</text>
+  <text x="976" y="232" fill="#DC2626" font-size="28" font-weight="700">7.0</text>
+
+  <!-- Top 3 Most-Missed Questions -->
+  <rect x="260" y="274" width="446" height="436" rx="12" fill="#FFFFFF"/>
+  <text x="282" y="306" fill="#071026" font-size="15" font-weight="700">Top 3 Most-Missed Questions (FR-16)</text>
+
+  <rect x="282" y="324" width="402" height="96" rx="10" fill="#FEF2F2" stroke="#FECACA"/>
+  <text x="298" y="350" fill="#991B1B" font-size="12" font-weight="700">#1 · Missed by 4 of 5 students (80% wrong)</text>
+  <text x="298" y="374" fill="#071026" font-size="12">Which keyword prevents method overriding?</text>
+  <text x="298" y="398" fill="#64748B" font-size="11">Topic: Inheritance · Type: MCQ</text>
+
+  <rect x="282" y="434" width="402" height="96" rx="10" fill="#FFFBEB" stroke="#FDE68A"/>
+  <text x="298" y="460" fill="#92400E" font-size="12" font-weight="700">#2 · Missed by 3 of 5 students (60% wrong)</text>
+  <text x="298" y="484" fill="#071026" font-size="12">Explain runtime polymorphism with example.</text>
+  <text x="298" y="508" fill="#64748B" font-size="11">Topic: Polymorphism · Type: Short Answer</text>
+
+  <rect x="282" y="544" width="402" height="96" rx="10" fill="#F8FAFC" stroke="#E2E8F0"/>
+  <text x="298" y="570" fill="#424A4D" font-size="12" font-weight="700">#3 · Missed by 2 of 5 students (40% wrong)</text>
+  <text x="298" y="594" fill="#071026" font-size="12">Abstract classes can hold instance fields.</text>
+  <text x="298" y="618" fill="#64748B" font-size="11">Topic: Abstraction · Type: True/False</text>
+
+  <!-- Student Results Table -->
+  <rect x="724" y="274" width="448" height="436" rx="12" fill="#FFFFFF"/>
+  <text x="746" y="306" fill="#071026" font-size="15" font-weight="700">Student Results (Matches CSV Export)</text>
+
+  <rect x="746" y="324" width="404" height="30" rx="6" fill="#F0F7FB"/>
+  <text x="758" y="344" fill="#424A4D" font-size="11" font-weight="700">STUDENT</text>
+  <text x="904" y="344" fill="#424A4D" font-size="11" font-weight="700">SCORE</text>
+  <text x="984" y="344" fill="#424A4D" font-size="11" font-weight="700">PCT</text>
+  <text x="1058" y="344" fill="#424A4D" font-size="11" font-weight="700">RESULT</text>
+
+  <text x="758" y="384" fill="#071026" font-size="12">Amina Shah</text>
+  <text x="904" y="384" fill="#071026" font-size="12">16.0 / 20</text>
+  <text x="984" y="384" fill="#071026" font-size="12">80%</text>
+  <text x="1058" y="384" fill="#16A34A" font-size="12" font-weight="700">PASS</text>
+  <line x1="746" y1="398" x2="1150" y2="398" stroke="#F1F5F9"/>
+
+  <text x="758" y="426" fill="#071026" font-size="12">Omar Farooq</text>
+  <text x="904" y="426" fill="#071026" font-size="12">19.0 / 20</text>
+  <text x="984" y="426" fill="#071026" font-size="12">95%</text>
+  <text x="1058" y="426" fill="#16A34A" font-size="12" font-weight="700">PASS</text>
+  <line x1="746" y1="440" x2="1150" y2="440" stroke="#F1F5F9"/>
+
+  <text x="758" y="468" fill="#071026" font-size="12">Hina Noor</text>
+  <text x="904" y="468" fill="#071026" font-size="12">7.0 / 20</text>
+  <text x="984" y="468" fill="#DC2626" font-size="12">35%</text>
+  <text x="1058" y="468" fill="#DC2626" font-size="12" font-weight="700">FAIL</text>
+</svg>
