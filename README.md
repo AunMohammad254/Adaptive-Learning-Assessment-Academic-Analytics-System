@@ -3,13 +3,12 @@
 </p>
 
 <p align="center">
-  <a href="https://aunmohammad254.github.io/Adaptive-Learning-Assessment-Academic-Analytics-System/">
-    <img src="https://img.shields.io/badge/🚀_Try_Live_Interactive_Preview-Open_in_Browser-0E8EE9?style=for-the-badge" alt="Try Live Interactive Preview" />
+  <a href="https://codespaces.new/AunMohammad254/Adaptive-Learning-Assessment-Academic-Analytics-System?quickstart=1">
+    <img src="https://img.shields.io/badge/🚀_Run_Real_JavaFX_App_in_Browser-Open_in_GitHub_Codespaces-0E8EE9?style=for-the-badge&logo=github&logoColor=white" alt="Run Real JavaFX App in GitHub Codespaces" />
   </a>
 </p>
 
 <p align="center">
-  <a href="https://aunmohammad254.github.io/Adaptive-Learning-Assessment-Academic-Analytics-System/"><strong>Live Preview</strong></a> &nbsp;•&nbsp;
   <a href="#-why-adaptivelearn"><strong>Why AdaptiveLearn</strong></a> &nbsp;•&nbsp;
   <a href="#-interface-showcase"><strong>Interface Showcase</strong></a> &nbsp;•&nbsp;
   <a href="#-features-by-role"><strong>Features</strong></a> &nbsp;•&nbsp;
@@ -79,7 +78,7 @@
 </table>
 
 > [!TIP]
-> **Want to test AdaptiveLearn right now without installing Java?** Launch the [**Live Interactive Web Preview**](https://aunmohammad254.github.io/Adaptive-Learning-Assessment-Academic-Analytics-System/) directly in your browser (1-click Student/Teacher/Admin demo login, timed quiz runner, rubric marking, CSV export, and `Ctrl+D` Dark/Light themes). You can also view all 8 screen mockups in [docs/mockups/UI_MOCKUPS.md](docs/mockups/UI_MOCKUPS.md).
+> **Want to test the real JavaFX 21 app without installing Java locally?** Click [**Open in GitHub Codespaces**](https://codespaces.new/AunMohammad254/Adaptive-Learning-Assessment-Academic-Analytics-System?quickstart=1) above — it launches the actual Java 21 + JavaFX 21 + SQLite application inside a live browser desktop (`noVNC` on port `6080`). You can also view all 8 screen mockups in [docs/mockups/UI_MOCKUPS.md](docs/mockups/UI_MOCKUPS.md).
 
 ---
 
@@ -125,18 +124,21 @@ flowchart LR
 
 ## 🚀 Quick Start
 
-### Prerequisites
-- **JDK 21** (e.g., Eclipse Temurin 21)
-- **Apache Maven 3.9+**
+### Option 1: Run the Real JavaFX App in Your Browser (Zero Local Install)
+Click [**Open in GitHub Codespaces**](https://codespaces.new/AunMohammad254/Adaptive-Learning-Assessment-Academic-Analytics-System?quickstart=1). The included [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) provisions **JDK 21 + Maven + a live noVNC desktop**, compiles the project, and launches the **real JavaFX 21 application** on forwarded port `6080` directly in your browser.
 
-### Build, Test & Launch
+### Option 2: Run Locally from Source
+**Prerequisites:** **JDK 21** (e.g., Eclipse Temurin 21) and **Apache Maven 3.9+**
 
 ```powershell
-# 1. Compile (0 warnings), run all 23 JUnit 5 & JavaFX E2E tests, and package JAR
+# 1. Compile (0 warnings), run all 23 JUnit 5 & JavaFX E2E tests, and build the runnable JAR
 mvn clean verify
 
-# 2. Launch the AdaptiveLearn desktop application
+# 2. Launch the AdaptiveLearn desktop application via Maven
 mvn javafx:run
+
+# Or launch the self-contained runnable JAR directly (no Maven needed after packaging)
+java -jar target/adaptivelearn-runnable.jar
 ```
 
 > [!NOTE]

@@ -1,0 +1,28 @@
+{
+  "name": "AdaptiveLearn (Java 21 + JavaFX 21 Live Desktop)",
+  "image": "mcr.microsoft.com/devcontainers/java:21-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/desktop-lite:1": {
+      "version": "latest",
+      "webPort": "6080",
+      "vncPort": "5901",
+      "password": "noPassword"
+    }
+  },
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": {
+      "label": "AdaptiveLearn Live JavaFX Desktop (noVNC)",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-3-0 libgl1 libglu1-mesa libxtst6 libxxf86vm1 fonts-dejavu-core && chmod +x .devcontainer/start-app.sh && mvn -q test-compile",
+  "postAttachCommand": "bash .devcontainer/start-app.sh",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "vscjava.vscode-java-pack"
+      ]
+    }
+  }
+}
