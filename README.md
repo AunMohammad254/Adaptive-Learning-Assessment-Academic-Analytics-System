@@ -1,44 +1,135 @@
-# Adaptive Learning, Assessment & Academic Analytics System
+<p align="center">
+  <img src="src/main/resources/images/logo-adaptive-pulse.svg" alt="AdaptiveLearn Logo" width="96" height="96" />
+</p>
 
-A complete desktop learning, assessment, and analytics application written in **Java 21**, **JavaFX 21**, and **SQLite (JDBC)**, styled with an Eduva-inspired modern LMS interface.
+<h1 align="center">AdaptiveLearn — Adaptive Learning, Assessment &amp; Academic Analytics System</h1>
 
-## Implemented Features (SRS FR-01 to FR-20 & BR-01 to BR-10)
+<p align="center">
+  A modern desktop Learning Management, Assessment &amp; Academic Analytics application built with <strong>Java 21</strong>, <strong>JavaFX 21</strong>, <strong>AtlantaFX</strong>, <strong>Ikonli Feather Icons</strong>, and <strong>SQLite (JDBC)</strong>.
+</p>
 
-- **Authentication & Role-Based Menus (`FR-01`, `NFR-05`):** Salted PBKDF2-HMAC-SHA256 password hashing, service-layer role enforcement (`RoleGuard`), and role-specific sidebar menus for **Admin**, **Teacher**, and **Student**.
-- **User Accounts (`FR-02`):** Admin can create, edit, activate, and deactivate accounts. Deactivated accounts cannot log in.
-- **Courses & Enrollments (`FR-03`, `FR-04`, `BR-10`):** Teachers create, edit, and archive their own courses (archived courses are hidden from students). Admins enroll and remove students with duplicate-enrollment protection.
-- **Question Bank (`FR-05`, `FR-06`, `FR-07`, `BR-01..03`, `BR-09`):** Supports **MCQ** (2–6 options, 1 correct), **True/False**, and **Short Answer** (with weighted **Rubric** criteria). Search by text, filter by course/type/topic/difficulty, sort by any column, inline validation, and copy-on-edit / delete protection for questions used in published quizzes.
-- **Quiz Builder (`FR-08`, `FR-09`, `BR-04`, `BR-05`):** Auto-calculated total marks, 1–180 minute time limits, open/close date validation, confirmation-gated publishing, and post-publish locking.
-- **Timed Quiz Attempts & Auto-Grading (`FR-10`, `FR-11`, `FR-12`, `BR-06`, `BR-07`):** Live countdown timer with automatic submission at `00:00`, question progress indicator, single-attempt & enrollment/window enforcement, polymorphic auto-grading (`Gradable`) for MCQ & True/False, and `Waiting for teacher` status for Short Answers.
-- **Rubric Marking (`FR-13`, `FR-14`, `BR-08`):** Teacher marking queue with per-criterion rubric scoring, strict `0 ≤ marks ≤ max` bounds validation, feedback, and automatic result release once all answers in an attempt are graded.
-- **Adaptive Student Progress (`FR-15`):** Past attempts (hiding score until fully graded), average score per topic, and automatic **Weak Topics (< 50%)** list with up to 3 interactive practice questions each.
-- **Teacher Analytics & CSV Export (`FR-16`, `FR-17`, `FR-20`):** Per-quiz Average Score, Pass Rate (`≥ 50%`), Highest/Lowest scores, Top 3 Most-Missed Questions, RFC 4180 CSV export (`Exportable`), and system Activity Log.
-- **Safety & Reliability (`FR-18`, `FR-19`, `NFR-02`, `NFR-03`, `NFR-04`, `NFR-06`, `NFR-07`):** Confirmation dialogs before destructive/final actions, auto-created SQLite database (`adaptive-learning.db`), strict 3-layer separation, and fictional demo data seeded automatically on first run.
+<p align="center">
+  <img src="https://img.shields.io/badge/Java-21%20LTS-0E8EE9?style=for-the-badge&logo=openjdk&logoColor=white" alt="Java 21" />
+  <img src="https://img.shields.io/badge/JavaFX-21-23477D?style=for-the-badge" alt="JavaFX 21" />
+  <img src="https://img.shields.io/badge/SQLite-WAL%20Mode-38BDF8?style=for-the-badge&logo=sqlite&logoColor=0B1220" alt="SQLite" />
+  <img src="https://img.shields.io/badge/JUnit%205-23%2F23%20Passing-16A34A?style=for-the-badge" alt="JUnit 5" />
+  <img src="https://img.shields.io/badge/License-MIT-6366F1?style=for-the-badge" alt="MIT License" />
+</p>
 
-## Demo Accounts (Auto-Seeded on First Run)
+---
 
-| Role | Username | Password |
-|---|---|---|
-| Admin | `admin` | `admin123` |
-| Teacher | `teacher1` | `teacher123` |
-| Student | `student1` | `student123` |
+## Highlights & Visual Experience
 
-## Build, Test & Run Locally
+- **Dual Theme System (`Ctrl + D`):** Live switcher between **Eduva Light** and **Midnight Glass & Neon Dark** themes powered by AtlantaFX Primer + custom CSS.
+- **Fluid Animations & Micro-Interactions:** Smooth view transitions, staggered KPI entrances, animated count-up metrics, sweeping **Radial Mastery Gauges**, hover-lift cards, horizontal quiz slide transitions, and floating AtlantaFX toast notifications.
+- **Collapsible Animated Sidebar:** Smoothly switches between a full navigation menu (`248px`) and a centered icon-only rail (`78px`) with crisp **Ikonli Feather** vector icons.
+- **28-Day Learning Activity Heatmap & Interactive Charts:** Track study streaks, pass rates (`BarChart`), user role distribution (`PieChart`), and student score distributions in real time.
+
+---
+
+## Complete Feature Set
+
+### Role-Based Workspaces (`FR-01` – `FR-20`)
+
+| Role | Key Capabilities |
+|---|---|
+| **Admin** | Create, edit, activate, and deactivate user accounts (`FR-02`); view all courses and manage student enrollments with duplicate protection (`FR-04`, `BR-10`); inspect and export the System Activity Log (`FR-20`); one-click **Reset Demo Data** for live presentations. |
+| **Teacher** | Create, edit, and archive own courses (`FR-03`); manage a searchable, filterable, sortable **Question Bank** supporting MCQ, True/False, and Rubric-backed Short Answers (`FR-05`–`FR-07`, `BR-01`–`BR-03`, `BR-09`); **Bulk CSV Question Import**; build, **Preview as Student**, **Clone as Draft**, and publish timed quizzes (`FR-08`, `FR-09`, `BR-04`, `BR-05`); grade pending short answers against rubric criteria (`FR-13`, `BR-08`); view class analytics (average, pass rate `≥ 50%`, high/low, Top 3 most-missed questions) and export results to CSV (`FR-16`, `FR-17`). |
+| **Student** | View active enrolled courses; search/filter available quizzes and take timed assessments with a live countdown timer, auto-submit at `00:00`, crash-safe draft answer auto-save, and polymorphic auto-grading (`FR-10`–`FR-12`, `BR-06`, `BR-07`); inspect graded results in a rich **Result Review Modal** (`FR-14`); monitor topic mastery bars, 28-day activity heatmap, and **Interactive Adaptive Practice** for weak topics `< 50%` (`FR-15`). |
+| **All Roles** | Salted **PBKDF2-HMAC-SHA256** authentication (`NFR-05`), self-service **Change My Password**, confirmation dialogs before destructive/final actions (`FR-18`), and Quick Guide & Shortcuts (`F1`). |
+
+---
+
+## Architecture (`NFR-04`)
+
+Strict 3-layer desktop architecture enforced by automated unit tests (`ArchitectureAndNfrAuditTest` verifies zero SQL/JDBC in `ui`, `service`, and `model`):
+
+```mermaid
+flowchart LR
+    UI["UI Layer<br/>JavaFX 21 · AtlantaFX · Ikonli<br/>com.adaptivelearning.ui"]
+    SVC["Service Layer<br/>Business Rules (BR-01..10) &amp; RoleGuard<br/>com.adaptivelearning.service"]
+    REPO["Repository Layer<br/>Batched JDBC · WAL Mode<br/>com.adaptivelearning.repository"]
+    DB[("SQLite<br/>adaptive-learning.db")]
+
+    UI --> SVC --> REPO --> DB
+```
+
+- **OOP Design:** Abstract `Question` hierarchy (`MCQQuestion`, `TrueFalseQuestion`, `ShortAnswerQuestion`), interfaces (`Gradable`, `Exportable`, `Timed`), generic `Repository<T, ID>`, composition (`ShortAnswerQuestion → Rubric → RubricCriterion`, `Attempt → Answer`), and custom exception hierarchy (`AppException`, `ValidationException`, `BusinessRuleException`, `DuplicateEnrollmentException`, `AuthorizationException`).
+- **Performance (`NFR-03`):** SQLite `WAL` mode, indexed tables, batched `IN (...)` hydration for questions/options/rubrics/answers, and single-query aggregate pass rates — verified under 1 second with 500 questions and 100 attempts.
+
+---
+
+## Getting Started
+
+### Prerequisites
+- **JDK 21** (e.g., Eclipse Temurin 21)
+- **Apache Maven 3.9+**
+
+### Build, Test & Run Locally
 
 ```powershell
-# Run full compilation, unit/integration tests, NFR audits, and JAR packaging
+# Compile, run all 23 unit/integration/NFR/JavaFX UI tests, and package JAR
 mvn clean verify
 
-# Launch the JavaFX desktop app
+# Launch the desktop application
 mvn javafx:run
 ```
 
-## UI/UX Mockups & Design Docs
+> **Note:** On first launch, `adaptive-learning.db` is created automatically and populated with a rich fictional demo dataset (`NFR-06`, `NFR-07`).
 
-- [UI/UX Mockups & Eduva Design System](docs/mockups/UI_MOCKUPS.md)
-- [SRS (PDF)](docs/week2/SRS_Adaptive_Learning_System.pdf)
-- [Architecture](docs/week2/architecture.md)
+---
+
+## Demo Accounts (Auto-Seeded)
+
+| Role | Username | Password | Highlights |
+|---|---|---|---|
+| **Admin** | `admin` | `admin123` | 14 users, 6 courses (1 archived), enrollments, activity logs, demo reset |
+| **Teacher** | `teacher1` | `teacher123` | 33+ questions, draft & published quizzes, 5 pending rubric markings, analytics & CSV |
+| **Student** | `student1` | `student123` | Past graded & pending attempts, 2 weak topics (`<50%`) with interactive practice, 1 open quiz ready to start |
+| **Deactivated** | `inactive_student` | `student123` | Demonstrates blocked login for deactivated accounts (`FR-02`) |
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl + D` | Toggle Light / Dark theme anywhere |
+| `F1` | Open Quick Guide & Keyboard Shortcuts modal |
+| `←` / `→` | Navigate Previous / Next question during a quiz |
+| `Enter` | Sign in from the Password field |
+
+---
+
+## Project Layout
+
+```text
+pom.xml                                  Maven configuration (Java 21, JavaFX 21, AtlantaFX, Ikonli, SQLite, JUnit 5)
+src/main/java/com/adaptivelearning/
+  App.java, Launcher.java                Application entry points
+  model/, model/question/                Domain entities, Question hierarchy, Gradable/Exportable/Timed
+  exception/                             Custom domain & field-level validation exceptions
+  util/                                  PBKDF2 PasswordHasher, RFC 4180 CsvExporter, SessionContext
+  repository/                            DatabaseManager (WAL), batched JDBC repositories, DemoDataSeeder
+  service/                               Business rules (BR-01..10), RoleGuard, analytics, CSV import/export
+  ui/, ui/controller/                    AppLogo, RadialGauge, ActivityHeatmap, UiAnimations, all JavaFX screens
+src/main/resources/
+  css/eduva-theme.css, eduva-dark.css    Light & Dark Glass themes
+  db/schema.sql                          SQLite schema with FK/UNIQUE/CHECK constraints & indexes
+  images/logo-adaptive-pulse.svg         Official AdaptiveLearn vector logo
+src/test/java/com/adaptivelearning/      23 JUnit 5 tests (Domain, Repository/NFR-03, Services, NFR-04 Audit, JavaFX E2E)
+docs/                                    SRS, architecture diagrams, and Eduva UI/UX mockups
+```
+
+---
+
+## Documentation
+
+- [UI/UX Mockups & Design System](docs/mockups/UI_MOCKUPS.md)
+- [Software Requirements Specification (PDF)](docs/week2/SRS_Adaptive_Learning_System.pdf)
+- [System Architecture](docs/week2/architecture.md)
+- [Class Diagram Notes](class-diagram-notes.md)
 
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE).
