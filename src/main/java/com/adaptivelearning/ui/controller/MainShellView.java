@@ -31,7 +31,7 @@ import java.util.Map;
  */
 public class MainShellView extends BorderPane {
     private static final double SIDEBAR_EXPANDED = 248;
-    private static final double SIDEBAR_COLLAPSED = 76;
+    private static final double SIDEBAR_COLLAPSED = 78;
 
     private final AppContext ctx;
     private final VBox navContainer = new VBox(6);
@@ -42,7 +42,12 @@ public class MainShellView extends BorderPane {
     private final StackPane contentHost = new StackPane();
 
     private VBox sidebar;
+    private VBox brandHeader;
+    private HBox brandRow;
+    private Label brandIcon;
     private VBox brandTexts;
+    private Region brandSpacer;
+    private Button collapseBtn;
     private Label menuLabel;
     private VBox infoCard;
     private Button logoutBtn;
@@ -77,14 +82,18 @@ public class MainShellView extends BorderPane {
         sidebar = new VBox(14);
         sidebar.getStyleClass().add("sidebar");
         sidebar.setPrefWidth(SIDEBAR_EXPANDED);
-        sidebar.setMinWidth(SIDEBAR_COLLAPSED);
+        sidebar.setMinWidth(SIDEBAR_EXPANDED);
+        sidebar.setMaxWidth(SIDEBAR_EXPANDED);
 
         // Brand Header + Collapse Toggle Button (Style 2)
-        HBox brandRow = new HBox(10);
+        brandHeader = new VBox(8);
+        brandHeader.setAlignment(Pos.CENTER);
+
+        brandRow = new HBox(10);
         brandRow.setAlignment(Pos.CENTER_LEFT);
-        brandRow.setPadding(new Insets(0, 0, 8, 2));
-        Label icon = new Label("e");
-        icon.getStyleClass().add("brand-icon");
+        brandRow.setPadding(new Insets(0, 0, 4, 2));
+        brandIcon = new Label("e");
+        brandIcon.getStyleClass().add("brand-icon");
 
         brandTexts = new VBox(1);
         Label brandName = new Label("eduva");
@@ -93,17 +102,18 @@ public class MainShellView extends BorderPane {
         roleSub.getStyleClass().add("brand-subtitle");
         brandTexts.getChildren().addAll(brandName, roleSub);
 
-        Region brandSpacer = new Region();
+        brandSpacer = new Region();
         HBox.setHgrow(brandSpacer, Priority.ALWAYS);
 
-        Button collapseBtn = new Button("⇄");
+        collapseBtn = new Button("⇄");
         collapseBtn.getStyleClass().add("btn-secondary");
-        collapseBtn.setStyle("-fx-padding: 5 8 5 8; -fx-font-size: 12px;");
+        collapseBtn.setStyle("-fx-padding: 5 9 5 9; -fx-font-size: 12px;");
         collapseBtn.setTooltip(new Tooltip("Collapse / Expand Sidebar"));
         UiAnimations.addPressScale(collapseBtn);
         collapseBtn.setOnAction(e -> toggleSidebar());
 
-        brandRow.getChildren().addAll(icon, brandTexts, brandSpacer, collapseBtn);
+        brandRow.getChildren().addAll(brandIcon, brandTexts, brandSpacer, collapseBtn);
+        brandHeader.getChildren().setAll(brandRow);
 
         menuLabel = new Label("NAVIGATION");
         menuLabel.getStyleClass().add("nav-section-label");
@@ -156,7 +166,7 @@ public class MainShellView extends BorderPane {
             ctx.showLogin();
         });
 
-        sidebar.getChildren().addAll(brandRow, menuLabel, navContainer, spacer, infoCard, logoutBtn);
+        sidebar.getChildren().addAll(brandHeader, menuLabel, navContainer, spacer, infoCard, logoutBtn);
         return sidebar;
     }
 
@@ -166,9 +176,22 @@ public class MainShellView extends BorderPane {
 
         Timeline anim = new Timeline(
                 new KeyFrame(Duration.millis(220),
-                        new KeyValue(sidebar.prefWidthProperty(), targetWidth, Interpolator.EASE_BOTH))
+                        new KeyValue(sidebar.prefWidthProperty(), targetWidth, Interpolator.EASE_BOTH),
+                        new KeyValue(sidebar.minWidthProperty(), targetWidth, Interpolator.EASE_BOTH),
+                        new KeyValue(sidebar.maxWidthProperty(), targetWidth, Interpolator.EASE_BOTH))
         );
         anim.play();
+
+        if (sidebarCollapsed) {
+            brandRow.getChildren().clear();
+            brandHeader.getChildren().setAll(brandIcon, collapseBtn);
+            collapseBtn.setMaxWidth(Double.MAX_VALUE);
+        } else {
+            collapseBtn.setMaxWidth(Region.USE_COMPUTED_SIZE);
+            brandHeader.getChildren().clear();
+            brandRow.getChildren().setAll(brandIcon, brandTexts, brandSpacer, collapseBtn);
+            brandHeader.getChildren().setAll(brandRow);
+        }
 
         brandTexts.setVisible(!sidebarCollapsed);
         brandTexts.setManaged(!sidebarCollapsed);
@@ -180,9 +203,16 @@ public class MainShellView extends BorderPane {
         navButtons.forEach((key, btn) -> {
             String[] pair = navLabels.get(key);
             btn.setText(sidebarCollapsed ? pair[0] : pair[0] + "   " + pair[1]);
-            btn.setAlignment(sidebarCollapsed ? Pos.CENTER : Pos.CENTER_LEFT);
+            btn.getStyleClass().remove("nav-btn-collapsed");
+            if (sidebarCollapsed) {
+                btn.getStyleClass().add("nav-btn-collapsed");
+            }
         });
         logoutBtn.setText(sidebarCollapsed ? "⏻" : "⏻   Sign Out");
+        logoutBtn.getStyleClass().remove("nav-btn-collapsed");
+        if (sidebarCollapsed) {
+            logoutBtn.getStyleClass().add("nav-btn-collapsed");
+        }
     }
 
     private void addNav(String key, String icon, String label) {

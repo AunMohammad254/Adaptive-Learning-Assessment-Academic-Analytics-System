@@ -79,6 +79,12 @@
     -fx-text-fill: #FFFFFF;
 }
 
+.nav-btn-collapsed {
+    -fx-alignment: CENTER;
+    -fx-padding: 11 0 11 0;
+    -fx-font-size: 16px;
+}
+
 .sidebar-info-card {
     -fx-background-color: linear-gradient(to bottom right, #F0F6FE, #E6F0FC);
     -fx-border-color: #D6E6F9;
