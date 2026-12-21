@@ -3,6 +3,13 @@
 </p>
 
 <p align="center">
+  <a href="https://aunmohammad254.github.io/Adaptive-Learning-Assessment-Academic-Analytics-System/">
+    <img src="https://img.shields.io/badge/🚀_Try_Live_Interactive_Preview-Open_in_Browser-0E8EE9?style=for-the-badge" alt="Try Live Interactive Preview" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://aunmohammad254.github.io/Adaptive-Learning-Assessment-Academic-Analytics-System/"><strong>Live Preview</strong></a> &nbsp;•&nbsp;
   <a href="#-why-adaptivelearn"><strong>Why AdaptiveLearn</strong></a> &nbsp;•&nbsp;
   <a href="#-interface-showcase"><strong>Interface Showcase</strong></a> &nbsp;•&nbsp;
   <a href="#-features-by-role"><strong>Features</strong></a> &nbsp;•&nbsp;
@@ -72,7 +79,7 @@
 </table>
 
 > [!TIP]
-> View all 8 screen mockups and the complete design token system in [docs/mockups/UI_MOCKUPS.md](docs/mockups/UI_MOCKUPS.md).
+> **Want to test AdaptiveLearn right now without installing Java?** Launch the [**Live Interactive Web Preview**](https://aunmohammad254.github.io/Adaptive-Learning-Assessment-Academic-Analytics-System/) directly in your browser (1-click Student/Teacher/Admin demo login, timed quiz runner, rubric marking, CSV export, and `Ctrl+D` Dark/Light themes). You can also view all 8 screen mockups in [docs/mockups/UI_MOCKUPS.md](docs/mockups/UI_MOCKUPS.md).
 
 ---
 
