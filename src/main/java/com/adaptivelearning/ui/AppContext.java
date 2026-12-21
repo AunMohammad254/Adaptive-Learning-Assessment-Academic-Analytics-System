@@ -1,0 +1,102 @@
+package com.adaptivelearning.ui;
+
+import com.adaptivelearning.model.User;
+import com.adaptivelearning.repository.*;
+import com.adaptivelearning.service.*;
+import com.adaptivelearning.util.SessionContext;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+import java.nio.file.Path;
+
+/**
+ * Central application wiring for services, repositories, session state, and JavaFX navigation.
+ * Keeps UI controllers completely free of SQL (NFR-04).
+ */
+public class AppContext {
+    private static final String THEME_CSS = "/css/eduva-theme.css";
+
+    private final Stage primaryStage;
+    private final SessionContext sessionContext = new SessionContext();
+
+    private final AuthService authService;
+    private final UserService userService;
+    private final CourseService courseService;
+    private final EnrollmentService enrollmentService;
+    private final QuestionBankService questionBankService;
+    private final QuizService quizService;
+    private final QuizAttemptService quizAttemptService;
+    private final RubricMarkingService rubricMarkingService;
+    private final AnalyticsService analyticsService;
+    private final ActivityLogService activityLogService;
+
+    public AppContext(Stage primaryStage, Path dbPath) {
+        this.primaryStage = primaryStage;
+
+        DatabaseManager db = dbPath != null ? new DatabaseManager(dbPath) : new DatabaseManager();
+        db.initializeSchema();
+
+        UserRepository userRepo = new UserRepository(db);
+        CourseRepository courseRepo = new CourseRepository(db);
+        EnrollmentRepository enrollmentRepo = new EnrollmentRepository(db);
+        QuestionRepository questionRepo = new QuestionRepository(db);
+        QuizRepository quizRepo = new QuizRepository(db, questionRepo);
+        AttemptRepository attemptRepo = new AttemptRepository(db);
+        AnswerRepository answerRepo = new AnswerRepository(db, questionRepo);
+        ActivityLogRepository logRepo = new ActivityLogRepository(db);
+
+        new DemoDataSeeder(userRepo, courseRepo, enrollmentRepo, questionRepo,
+                quizRepo, attemptRepo, answerRepo, logRepo).seedIfEmpty();
+
+        this.activityLogService = new ActivityLogService(logRepo);
+        this.authService = new AuthService(userRepo, activityLogService);
+        this.userService = new UserService(userRepo, activityLogService);
+        this.courseService = new CourseService(courseRepo, activityLogService);
+        this.enrollmentService = new EnrollmentService(enrollmentRepo, userRepo, courseRepo, activityLogService);
+        this.questionBankService = new QuestionBankService(questionRepo, courseService, activityLogService);
+        this.quizService = new QuizService(quizRepo, courseService, activityLogService);
+        this.quizAttemptService = new QuizAttemptService(quizRepo, courseRepo, enrollmentRepo, attemptRepo, answerRepo, activityLogService);
+        this.rubricMarkingService = new RubricMarkingService(answerRepo, attemptRepo, quizRepo, courseService, activityLogService);
+        this.analyticsService = new AnalyticsService(attemptRepo, questionRepo, quizRepo, courseRepo, courseService);
+    }
+
+    public void setRoot(Parent root, double width, double height) {
+        Scene scene = primaryStage.getScene();
+        if (scene == null) {
+            scene = new Scene(root, width, height);
+            String css = getClass().getResource(THEME_CSS).toExternalForm();
+            scene.getStylesheets().add(css);
+            primaryStage.setScene(scene);
+        } else {
+            scene.setRoot(root);
+        }
+    }
+
+    public void showLogin() {
+        sessionContext.clear();
+        primaryStage.setTitle("Eduva · Adaptive Learning System — Sign In");
+        setRoot(new com.adaptivelearning.ui.controller.LoginView(this), 1180, 740);
+    }
+
+    public void showMainShell() {
+        User user = sessionContext.getCurrentUser();
+        primaryStage.setTitle("Eduva · Adaptive Learning System (" + user.getRole() + ")");
+        setRoot(new com.adaptivelearning.ui.controller.MainShellView(this), 1240, 780);
+    }
+
+    public Stage getPrimaryStage() { return primaryStage; }
+    public SessionContext getSessionContext() { return sessionContext; }
+    public User getCurrentUser() { return sessionContext.getCurrentUser(); }
+
+    public AuthService getAuthService() { return authService; }
+    public UserService getUserService() { return userService; }
+    public CourseService getCourseService() { return courseService; }
+    public EnrollmentService getEnrollmentService() { return enrollmentService; }
+    public QuestionBankService getQuestionBankService() { return questionBankService; }
+    public QuizService getQuizService() { return quizService; }
+    public QuizAttemptService getQuizAttemptService() { return quizAttemptService; }
+    public RubricMarkingService getRubricMarkingService() { return rubricMarkingService; }
+    public AnalyticsService getAnalyticsService() { return analyticsService; }
+    public ActivityLogService getActivityLogService() { return activityLogService; }
+}
