@@ -147,12 +147,12 @@ public class QuizBuilderView extends HBox {
                 labeled("Close Date (yyyy-MM-dd HH:mm)", closeField, true));
 
         Label qLbl = new Label("Select Questions from Course Bank (Total marks calculated automatically — FR-08)");
-        qLbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #294978;");
+        qLbl.setStyle("-fx-font-weight: bold;");
 
         ScrollPane qScroll = new ScrollPane(questionCheckList);
         qScroll.setFitToWidth(true);
         qScroll.setPrefHeight(240);
-        qScroll.setStyle("-fx-background-color: #F8FAFC; -fx-border-color: #CBD5E1; -fx-border-radius: 8; -fx-padding: 8;");
+        qScroll.getStyleClass().add("surface-inset");
 
         formError.getStyleClass().add("field-error");
         formError.setWrapText(true);

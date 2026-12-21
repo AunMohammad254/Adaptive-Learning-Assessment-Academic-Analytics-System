@@ -55,6 +55,12 @@ public class TakeQuizView extends BorderPane {
         this.questions = quiz.getQuestions();
         this.remainingSeconds = Math.max(1, quiz.getTimeLimitMinutes() * 60);
 
+        if (this.questions == null || this.questions.isEmpty()) {
+            DialogUtil.showError("Cannot Start Quiz", "This quiz has no questions configured.");
+            shell.navigate("student-quizzes");
+            return;
+        }
+
         try {
             this.activeAttempt = ctx.getQuizAttemptService().startAttempt(
                     ctx.getCurrentUser(), quiz.getId(), LocalDateTime.now());
@@ -170,7 +176,7 @@ public class TakeQuizView extends BorderPane {
 
         Label prompt = new Label((index + 1) + ". " + q.getText());
         prompt.setWrapText(true);
-        prompt.setStyle("-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
+        prompt.getStyleClass().add("quiz-prompt");
 
         questionHost.getChildren().addAll(meta, prompt);
 
@@ -185,7 +191,7 @@ public class TakeQuizView extends BorderPane {
                 RadioButton rb = new RadioButton(opts.get(i));
                 rb.setToggleGroup(group);
                 rb.setWrapText(true);
-                rb.setStyle("-fx-font-size: 14px; -fx-padding: 10 14 10 14; -fx-background-color: #F8FAFC; -fx-border-color: #CBD5E1; -fx-border-radius: 8; -fx-background-radius: 8;");
+                rb.getStyleClass().add("quiz-option");
                 rb.setMaxWidth(Double.MAX_VALUE);
                 if (String.valueOf(optIdx).equals(savedAnswer)) {
                     rb.setSelected(true);
@@ -247,11 +253,11 @@ public class TakeQuizView extends BorderPane {
             String val = answers.get(questions.get(i).getId());
             boolean answered = val != null && !val.isBlank();
             if (i == currentIndex) {
-                pill.setStyle("-fx-background-color: #294978; -fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-background-radius: 8;");
+                pill.getStyleClass().setAll("nav-pill-current");
             } else if (answered) {
-                pill.setStyle("-fx-background-color: #DCFCE7; -fx-text-fill: #15803D; -fx-font-weight: bold; -fx-border-color: #16A34A; -fx-border-radius: 8; -fx-background-radius: 8;");
+                pill.getStyleClass().setAll("nav-pill-answered");
             } else {
-                pill.setStyle("-fx-background-color: #F8FAFC; -fx-text-fill: #475569; -fx-border-color: #CBD5E1; -fx-border-radius: 8; -fx-background-radius: 8;");
+                pill.getStyleClass().setAll("nav-pill-idle");
             }
             pill.setOnAction(e -> renderQuestion(idx));
             navPills.getChildren().add(pill);
@@ -286,6 +292,16 @@ public class TakeQuizView extends BorderPane {
 
     private long countAnswered() {
         return answers.values().stream().filter(v -> v != null && !v.isBlank()).count();
+    }
+
+    public void stopTimer() {
+        if (timer != null) {
+            timer.stop();
+        }
+    }
+
+    public boolean isSubmitted() {
+        return submitted;
     }
 
     private void finishAndSubmit(boolean timedOut) {

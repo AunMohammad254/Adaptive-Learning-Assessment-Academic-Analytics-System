@@ -4,6 +4,7 @@ import com.adaptivelearning.model.Quiz;
 import com.adaptivelearning.model.Role;
 import com.adaptivelearning.model.User;
 import com.adaptivelearning.ui.AppContext;
+import com.adaptivelearning.ui.DialogUtil;
 import com.adaptivelearning.ui.UiAnimations;
 import javafx.animation.Interpolator;
 import javafx.animation.KeyFrame;
@@ -45,6 +46,7 @@ public class MainShellView extends BorderPane {
     private Button themeToggleBtn;
     private boolean sidebarCollapsed = false;
     private String currentRoute = "dashboard";
+    private TakeQuizView activeTakeQuizView = null;
 
     public MainShellView(AppContext ctx) {
         this.ctx = ctx;
@@ -127,7 +129,18 @@ public class MainShellView extends BorderPane {
         logoutBtn.setMaxWidth(Double.MAX_VALUE);
         logoutBtn.setTooltip(new Tooltip("Sign Out"));
         UiAnimations.addPressScale(logoutBtn);
-        logoutBtn.setOnAction(e -> ctx.showLogin());
+        logoutBtn.setOnAction(e -> {
+            if (activeTakeQuizView != null && !activeTakeQuizView.isSubmitted()) {
+                if (!DialogUtil.confirm("Leave Active Quiz?",
+                        "You have an active quiz in progress.",
+                        "Signing out now will leave your attempt unsubmitted. Continue?")) {
+                    return;
+                }
+                activeTakeQuizView.stopTimer();
+                activeTakeQuizView = null;
+            }
+            ctx.showLogin();
+        });
 
         sidebar.getChildren().addAll(brandRow, menuLabel, navContainer, spacer, infoCard, logoutBtn);
         return sidebar;
@@ -215,6 +228,20 @@ public class MainShellView extends BorderPane {
     }
 
     public void navigate(String key) {
+        if (activeTakeQuizView != null && !activeTakeQuizView.isSubmitted()) {
+            if (!DialogUtil.confirm("Leave Active Quiz?",
+                    "You have a timed quiz in progress.",
+                    "Leaving now will stop the timer without submitting. Are you sure you want to leave?")) {
+                return;
+            }
+            activeTakeQuizView.stopTimer();
+            activeTakeQuizView = null;
+        } else if (activeTakeQuizView != null) {
+            activeTakeQuizView.stopTimer();
+            activeTakeQuizView = null;
+        }
+
+        refreshTeacherMarkingBadge();
         currentRoute = key;
         navButtons.forEach((k, btn) -> {
             btn.getStyleClass().remove("nav-btn-active");
@@ -269,10 +296,22 @@ public class MainShellView extends BorderPane {
         UiAnimations.fadeSlideIn(view, 12, 220);
     }
 
+    private void refreshTeacherMarkingBadge() {
+        User user = ctx.getCurrentUser();
+        if (user != null && user.getRole() == Role.TEACHER && navButtons.containsKey("marking")) {
+            int pendingCount = ctx.getRubricMarkingService().listPendingShortAnswers(user).size();
+            String label = pendingCount > 0 ? "Rubric Marking (" + pendingCount + ")" : "Rubric Marking";
+            navLabels.put("marking", new String[]{"✓", label});
+            Button btn = navButtons.get("marking");
+            btn.setText(sidebarCollapsed ? "✓" : "✓   " + label);
+        }
+    }
+
     public void launchTakeQuiz(Quiz quiz) {
         currentRoute = "take-quiz";
         setHeader("Taking Quiz: " + quiz.getTitle(), "Answer all questions before the countdown reaches 00:00");
-        Node view = new TakeQuizView(ctx, this, quiz);
+        TakeQuizView view = new TakeQuizView(ctx, this, quiz);
+        activeTakeQuizView = view;
         contentHost.getChildren().setAll(view);
         UiAnimations.fadeSlideIn(view, 14, 240);
     }

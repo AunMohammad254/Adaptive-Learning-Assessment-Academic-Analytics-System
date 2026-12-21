@@ -363,7 +363,9 @@ public class DashboardView extends ScrollPane {
                 HBox labelRow = new HBox(8);
                 labelRow.setAlignment(Pos.CENTER_LEFT);
                 Label lbl = new Label(tp.getTopic());
-                lbl.setStyle(tp.isWeak() ? "-fx-text-fill: #DC2626; -fx-font-weight: bold;" : "-fx-text-fill: #334155; -fx-font-weight: 600;");
+                lbl.setStyle(tp.isWeak()
+                        ? (ctx.isDarkMode() ? "-fx-text-fill: #FB7185; -fx-font-weight: bold;" : "-fx-text-fill: #DC2626; -fx-font-weight: bold;")
+                        : "-fx-font-weight: 600;");
                 Region sp = new Region();
                 HBox.setHgrow(sp, Priority.ALWAYS);
                 Label pct = new Label(String.format("%.1f%%", tp.getAveragePercentage()));

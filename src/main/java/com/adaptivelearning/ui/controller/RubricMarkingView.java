@@ -83,7 +83,8 @@ public class RubricMarkingView extends HBox {
         title.getStyleClass().add("section-title");
 
         questionLabel.setWrapText(true);
-        questionLabel.setStyle("-fx-background-color: #F4F7FC; -fx-padding: 12; -fx-background-radius: 10; -fx-font-weight: bold; -fx-text-fill: #0F172A;");
+        questionLabel.getStyleClass().add("surface-inset");
+        questionLabel.setStyle("-fx-font-weight: bold;");
         questionLabel.setMaxWidth(Double.MAX_VALUE);
 
         studentAnswerArea.setEditable(false);
@@ -159,7 +160,7 @@ public class RubricMarkingView extends HBox {
             criterionFields.add(scoreField);
             HBox row = new HBox(10, cLbl, scoreField);
             row.setAlignment(Pos.CENTER_LEFT);
-            row.setStyle("-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 12 8 12;");
+            row.getStyleClass().add("surface-inset");
             rubricBox.getChildren().add(row);
         }
 

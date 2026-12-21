@@ -235,7 +235,7 @@ public class QuestionBankView extends HBox {
 
         if (type == QuestionType.MCQ) {
             Label lbl = new Label("MCQ Options (2–6 options, select 1 correct — BR-01)");
-            lbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #294978;");
+            lbl.setStyle("-fx-font-weight: bold;");
             VBox optsBox = new VBox(6);
             Button addOptBtn = new Button("+ Add Option");
             addOptBtn.getStyleClass().add("btn-secondary");
@@ -259,7 +259,7 @@ public class QuestionBankView extends HBox {
 
         } else if (type == QuestionType.TRUE_FALSE) {
             Label lbl = new Label("Correct Answer (BR-02)");
-            lbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #294978;");
+            lbl.setStyle("-fx-font-weight: bold;");
             tfTrue.setToggleGroup(tfGroup);
             tfFalse.setToggleGroup(tfGroup);
             tfGroup.selectToggle(null);
@@ -271,7 +271,7 @@ public class QuestionBankView extends HBox {
 
         } else if (type == QuestionType.SHORT_ANSWER) {
             Label lbl = new Label("Rubric Criteria (Marks must sum to Question Marks — BR-03)");
-            lbl.setStyle("-fx-font-weight: bold; -fx-text-fill: #294978;");
+            lbl.setStyle("-fx-font-weight: bold;");
             Button addCritBtn = new Button("+ Add Criterion");
             addCritBtn.getStyleClass().add("btn-secondary");
             addCritBtn.setOnAction(e -> addRubricRow("", "1"));
@@ -283,6 +283,9 @@ public class QuestionBankView extends HBox {
             } else {
                 addRubricRow("Core concept explanation", "3");
                 addRubricRow("Supporting example", "2");
+                if (editingQuestion == null) {
+                    marksField.setText("5");
+                }
             }
             typeSpecificBox.getChildren().addAll(lbl, rubricListBox, addCritBtn);
         }

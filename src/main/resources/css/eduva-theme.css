@@ -340,9 +340,65 @@
     -fx-effect: dropshadow(gaussian, rgba(14, 142, 233, 0.16), 8, 0, 0, 0);
 }
 
-.input-error {
-    -fx-border-color: #EF4444 !important;
-    -fx-background-color: #FEF2F2 !important;
+.text-field.input-error, .password-field.input-error, .text-area.input-error, .combo-box.input-error {
+    -fx-border-color: #EF4444;
+    -fx-background-color: #FEF2F2;
+}
+
+.surface-inset {
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+    -fx-padding: 10 12 10 12;
+}
+
+.quiz-prompt {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0F172A;
+}
+
+.quiz-option {
+    -fx-font-size: 14px;
+    -fx-text-fill: #0F172A;
+    -fx-padding: 10 14 10 14;
+    -fx-background-color: #F8FAFC;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 9;
+    -fx-background-radius: 9;
+}
+
+.quiz-option:selected {
+    -fx-background-color: #EBF4FF;
+    -fx-border-color: #0E8EE9;
+}
+
+.nav-pill-idle {
+    -fx-background-color: #F8FAFC;
+    -fx-text-fill: #475569;
+    -fx-border-color: #CBD5E1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.nav-pill-current {
+    -fx-background-color: #294978;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+
+.nav-pill-answered {
+    -fx-background-color: #DCFCE7;
+    -fx-text-fill: #15803D;
+    -fx-font-weight: bold;
+    -fx-border-color: #16A34A;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
 }
 
 .field-error {
